@@ -1,0 +1,634 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>铜钱与牙印 · 终章 · 四个结局</title>
+    <style>
+        :root {
+            --bg-deep: #0a0806;
+            --text-main: #c4a97d;
+            --text-dim: #8a7a5e;
+            --text-bright: #d4b87a;
+            --accent-goldred: #d4451e;
+            --accent-gold: #c9a040;
+            --font-serif: 'Noto Serif SC', 'STSong', 'SimSun', 'KaiTi', '华文楷体', 'Georgia', 'Times New Roman', serif;
+        }
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        html,
+        body {
+            width: 100%;
+            height: 100%;
+            overflow-x: hidden;
+            overflow-y: auto;
+            background: #000;
+            font-family: var(--font-serif);
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+            user-select: none;
+            -webkit-user-select: none;
+            -webkit-tap-highlight-color: transparent;
+            scroll-behavior: smooth;
+        }
+
+        /* 结局场景 */
+        .ending-scene {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-direction: column;
+            padding: 2rem 1.5rem;
+            position: relative;
+            overflow: hidden;
+            transition: background 1.5s ease;
+        }
+        .ending-scene.ending-a {
+            background: radial-gradient(ellipse at 50% 55%, #2a2010 0%, #0a0806 65%);
+        }
+        .ending-scene.ending-b {
+            background: radial-gradient(ellipse at 50% 40%, #1a1815 0%, #0a0806 70%);
+        }
+        .ending-scene.ending-c {
+            background: radial-gradient(ellipse at 50% 60%, #0a1018 0%, #020508 70%);
+        }
+        .ending-scene.ending-d {
+            background: radial-gradient(ellipse at 50% 45%, #1a1815 0%, #0a0806 65%);
+        }
+
+        /* 背景光效 */
+        .bg-ambient {
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            z-index: 0;
+            opacity: 0;
+            transition: opacity 2s ease;
+        }
+        .bg-ambient.ginkgo-gold {
+            background: radial-gradient(ellipse at 50% 60%, rgba(200, 160, 80, 0.18) 0%, transparent 55%),
+                radial-gradient(ellipse at 30% 40%, rgba(180, 140, 60, 0.08) 0%, transparent 40%);
+            opacity: 1;
+        }
+        .bg-ambient.deep-sea {
+            background: radial-gradient(ellipse at 50% 70%, rgba(200, 80, 30, 0.15) 0%, transparent 50%),
+                radial-gradient(ellipse at 40% 30%, rgba(180, 120, 40, 0.06) 0%, transparent 35%);
+            opacity: 1;
+        }
+        .bg-ambient.moon-white {
+            background: radial-gradient(ellipse at 50% 50%, rgba(200, 190, 170, 0.1) 0%, transparent 50%);
+            opacity: 1;
+        }
+        .bg-ambient.pale-winter {
+            background: radial-gradient(ellipse at 50% 45%, rgba(180, 170, 160, 0.08) 0%, transparent 50%);
+            opacity: 1;
+        }
+
+        /* 叙事容器 */
+        .narrative-container {
+            width: 88vw;
+            max-width: 620px;
+            max-height: 80vh;
+            overflow-y: auto;
+            -webkit-overflow-scrolling: touch;
+            padding: 1.5rem 1rem;
+            display: flex;
+            flex-direction: column;
+            gap: 0.9rem;
+            z-index: 1;
+            -webkit-mask-image: linear-gradient(to bottom, transparent 0%, black 4%, black 92%, transparent 100%);
+            mask-image: linear-gradient(to bottom, transparent 0%, black 4%, black 92%, transparent 100%);
+        }
+        .narrative-line {
+            color: var(--text-main);
+            font-size: 0.85rem;
+            line-height: 2.1;
+            letter-spacing: 0.06em;
+            text-shadow: 0 0 6px rgba(180, 150, 100, 0.15);
+            text-align: left;
+            opacity: 0;
+            animation: fadeInLine 0.7s ease-out forwards;
+        }
+        @keyframes fadeInLine {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        .narrative-line.jing {
+            color: #c9b090;
+            font-style: italic;
+            padding-left: 1em;
+            border-left: 2px solid rgba(180, 150, 100, 0.2);
+        }
+        .narrative-line.lin {
+            color: #b0a080;
+            padding-left: 1em;
+            border-left: 2px solid rgba(160, 140, 100, 0.15);
+        }
+        .narrative-line.narration {
+            color: #9a8b6e;
+            font-style: italic;
+            text-align: center;
+            font-size: 0.76rem;
+            opacity: 0.7;
+        }
+        .narrative-line.break {
+            height: 0.2rem;
+            background: transparent;
+            animation: none;
+            opacity: 0;
+        }
+        .narrative-line.ending-visual {
+            text-align: center;
+            color: #d4b87a;
+            font-size: 0.78rem;
+            letter-spacing: 0.08em;
+            margin-top: 0.8rem;
+            padding: 1rem;
+            border-top: 1px solid rgba(180, 150, 100, 0.2);
+        }
+
+        /* 选项按钮 */
+        .choice-buttons {
+            display: flex;
+            gap: 1rem;
+            flex-wrap: wrap;
+            justify-content: center;
+            margin-top: 0.5rem;
+            opacity: 0;
+            animation: fadeInLine 0.8s ease-out 1.5s forwards;
+            z-index: 2;
+        }
+        .choice-btn {
+            font-family: var(--font-serif);
+            font-size: 0.72rem;
+            letter-spacing: 0.06em;
+            color: var(--text-main);
+            background: rgba(20, 17, 12, 0.7);
+            border: 1px solid rgba(180, 150, 100, 0.4);
+            padding: 8px 18px;
+            cursor: pointer;
+            border-radius: 4px;
+            transition: all 0.4s;
+            backdrop-filter: blur(2px);
+        }
+        .choice-btn:hover {
+            border-color: rgba(210, 170, 110, 0.7);
+            color: #d4b87a;
+            box-shadow: 0 0 16px rgba(180, 140, 80, 0.25);
+        }
+
+        /* 结局标签 */
+        .ending-label {
+            position: fixed;
+            bottom: 6%;
+            left: 50%;
+            transform: translateX(-50%);
+            color: var(--text-dim);
+            font-size: 0.58rem;
+            letter-spacing: 0.2em;
+            opacity: 0;
+            animation: fadeInLine 1s ease-out 2s forwards;
+            z-index: 2;
+            pointer-events: none;
+        }
+
+        /* 切换按钮 */
+        .switch-btn {
+            position: fixed;
+            bottom: 12%;
+            right: 5%;
+            z-index: 10;
+            font-family: var(--font-serif);
+            font-size: 0.6rem;
+            letter-spacing: 0.1em;
+            color: #8a7a5e;
+            background: rgba(20, 15, 10, 0.7);
+            border: 1px solid rgba(120, 100, 70, 0.4);
+            padding: 6px 14px;
+            cursor: pointer;
+            border-radius: 4px;
+            transition: all 0.4s;
+            backdrop-filter: blur(2px);
+        }
+        .switch-btn:hover {
+            border-color: rgba(180, 150, 110, 0.6);
+            color: #c4a060;
+        }
+
+        /* 银杏叶飘落 */
+        .ginkgo-leaf {
+            position: fixed;
+            pointer-events: none;
+            z-index: 0;
+            color: rgba(200, 160, 80, 0.3);
+            font-size: 1.2rem;
+            animation: leafFall linear infinite;
+        }
+        @keyframes leafFall {
+            0% {
+                transform: translateY(-10vh) rotate(0deg) translateX(0);
+                opacity: 0;
+            }
+            10% {
+                opacity: 1;
+            }
+            90% {
+                opacity: 0.6;
+            }
+            100% {
+                transform: translateY(105vh) rotate(360deg) translateX(60px);
+                opacity: 0;
+            }
+        }
+
+        /* 结局C海底光效 */
+        .海底光 {
+            position: fixed;
+            pointer-events: none;
+            z-index: 0;
+            width: 300px;
+            height: 300px;
+            border-radius: 50%;
+            background: radial-gradient(circle, rgba(200, 80, 30, 0.2) 0%, transparent 70%);
+            animation: deepGlow 4s ease-in-out infinite;
+        }
+        @keyframes deepGlow {
+            0%,
+            100% {
+                transform: scale(1);
+                opacity: 0.4;
+            }
+            50% {
+                transform: scale(1.3);
+                opacity: 0.7;
+            }
+        }
+
+        /* 结局D循环光环 */
+        .mobius-ring {
+            position: fixed;
+            pointer-events: none;
+            z-index: 0;
+            width: 200px;
+            height: 200px;
+            border-radius: 50%;
+            border: 1px solid rgba(200, 180, 150, 0.2);
+            animation: mobiusSpin 8s linear infinite;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+        }
+        .mobius-ring::after {
+            content: '';
+            position: absolute;
+            inset: -4px;
+            border-radius: 50%;
+            border: 1px solid rgba(200, 180, 150, 0.1);
+            animation: mobiusSpin 12s linear infinite reverse;
+        }
+        @keyframes mobiusSpin {
+            from {
+                transform: translate(-50%, -50%) rotate(0deg);
+            }
+            to {
+                transform: translate(-50%, -50%) rotate(360deg);
+            }
+        }
+
+        @media (max-width: 600px) {
+            .narrative-line {
+                font-size: 0.7rem;
+                line-height: 1.7;
+                letter-spacing: 0.04em;
+            }
+            .narrative-container {
+                width: 94vw;
+                max-height: 75vh;
+                gap: 0.6rem;
+            }
+            .choice-btn {
+                font-size: 0.62rem;
+                padding: 6px 12px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- 背景光效层 -->
+    <div class="bg-ambient" id="bgAmbient"></div>
+    <!-- 结局标签 -->
+    <div class="ending-label" id="endingLabel"></div>
+    <!-- 结局切换按钮 -->
+    <button class="switch-btn" id="switchBtn">切换结局</button>
+
+    <!-- 主场景 -->
+    <div class="ending-scene" id="endingScene">
+        <div class="narrative-container" id="narrativeContainer"></div>
+        <div class="choice-buttons" id="choiceButtons" style="display:none;"></div>
+    </div>
+
+    <script>
+        (function() {
+            // 从URL参数或localStorage获取当前结局
+            const params = new URLSearchParams(window.location.search);
+            let currentEnding = params.get('ending') || localStorage.getItem('currentEnding') || 'A';
+            if (!['A', 'B', 'C', 'D'].includes(currentEnding)) currentEnding = 'A';
+
+            // DOM引用
+            const endingScene = document.getElementById('endingScene');
+            const bgAmbient = document.getElementById('bgAmbient');
+            const endingLabel = document.getElementById('endingLabel');
+            const narrativeContainer = document.getElementById('narrativeContainer');
+            const choiceButtons = document.getElementById('choiceButtons');
+            const switchBtn = document.getElementById('switchBtn');
+
+            // 音效
+            let audioCtx = null;
+
+            function getCtx() {
+                if (!audioCtx) audioCtx = new(window.AudioContext || window.webkitAudioContext)();
+                if (audioCtx.state === 'suspended') audioCtx.resume();
+                return audioCtx;
+            }
+
+            function playSound(type) {
+                try {
+                    const ctx = getCtx();
+                    const now = ctx.currentTime;
+                    const osc = ctx.createOscillator();
+                    const gain = ctx.createGain();
+                    if (type === 'heartbeat') {
+                        osc.type = 'sine';
+                        osc.frequency.setValueAtTime(40, now);
+                        osc.frequency.exponentialRampToValueAtTime(15, now + 0.5);
+                        gain.gain.setValueAtTime(0.001, now);
+                        gain.gain.setValueAtTime(0.35, now + 0.03);
+                        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.6);
+                    } else if (type === 'click') {
+                        osc.type = 'sine';
+                        osc.frequency.setValueAtTime(160, now);
+                        osc.frequency.exponentialRampToValueAtTime(28, now + 0.08);
+                        gain.gain.setValueAtTime(0.1, now);
+                        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.12);
+                    } else if (type === 'chime') {
+                        osc.type = 'sine';
+                        osc.frequency.setValueAtTime(600, now);
+                        osc.frequency.exponentialRampToValueAtTime(300, now + 0.6);
+                        gain.gain.setValueAtTime(0.08, now);
+                        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.7);
+                    }
+                    osc.connect(gain);
+                    gain.connect(ctx.destination);
+                    osc.start(now);
+                    osc.stop(now + 0.8);
+                } catch (e) {}
+            }
+
+            // 清理特效元素
+            function clearEffects() {
+                document.querySelectorAll('.ginkgo-leaf,.海底光,.mobius-ring').forEach(el => el.remove());
+            }
+
+            // 设置结局场景样式
+            function setEndingStyle(ending) {
+                endingScene.className = 'ending-scene';
+                bgAmbient.className = 'bg-ambient';
+                clearEffects();
+                switch (ending) {
+                    case 'A':
+                        endingScene.classList.add('ending-a');
+                        bgAmbient.classList.add('ginkgo-gold');
+                        endingLabel.textContent = '— 结局A · 互噬·白首同归 —';
+                        spawnGinkgoLeaves(8);
+                        break;
+                    case 'B':
+                        endingScene.classList.add('ending-b');
+                        bgAmbient.classList.add('pale-winter');
+                        endingLabel.textContent = '— 结局B · 逆噬·不死不休 —';
+                        spawnGinkgoLeaves(4);
+                        break;
+                    case 'C':
+                        endingScene.classList.add('ending-c');
+                        bgAmbient.classList.add('deep-sea');
+                        endingLabel.textContent = '— 结局C · 沉噬·海底同寂 —';
+                        spawnDeepGlow();
+                        break;
+                    case 'D':
+                        endingScene.classList.add('ending-d');
+                        bgAmbient.classList.add('moon-white');
+                        endingLabel.textContent = '— 结局D · 同噬·莫比乌斯 —';
+                        spawnMobiusRing();
+                        break;
+                }
+            }
+
+            function spawnGinkgoLeaves(count) {
+                for (let i = 0; i < count; i++) {
+                    const leaf = document.createElement('div');
+                    leaf.classList.add('ginkgo-leaf');
+                    leaf.textContent = '🍂';
+                    leaf.style.left = Math.random() * 90 + '%';
+                    leaf.style.animationDuration = (Math.random() * 8 + 8) + 's';
+                    leaf.style.animationDelay = Math.random() * 6 + 's';
+                    leaf.style.fontSize = (Math.random() * 1 + 0.8) + 'rem';
+                    document.body.appendChild(leaf);
+                }
+            }
+
+            function spawnDeepGlow() {
+                const glow = document.createElement('div');
+                glow.classList.add('海底光');
+                glow.style.top = '40%';
+                glow.style.left = '50%';
+                glow.style.transform = 'translate(-50%, -50%)';
+                document.body.appendChild(glow);
+            }
+
+            function spawnMobiusRing() {
+                const ring = document.createElement('div');
+                ring.classList.add('mobius-ring');
+                document.body.appendChild(ring);
+            }
+
+            // 渲染叙事线
+            function renderNarrative(lines) {
+                narrativeContainer.innerHTML = '';
+                lines.forEach((line, i) => {
+                    const p = document.createElement('p');
+                    p.classList.add('narrative-line');
+                    if (line.cls) line.cls.split(' ').forEach(c => p.classList.add(c));
+                    p.textContent = line.text;
+                    p.style.animationDelay = (i * 0.25) + 's';
+                    narrativeContainer.appendChild(p);
+                });
+                narrativeContainer.scrollTop = 0;
+            }
+
+            // ==================== 结局A ====================
+            function renderEndingA() {
+                choiceButtons.style.display = 'flex';
+                choiceButtons.innerHTML = `
+                    <button class="choice-btn" id="choiceA1">"今天下午。我洗手的时候照镜子——和你在镜子里浮现的那个牙印一模一样。"</button>
+                    <button class="choice-btn" id="choiceB1">"刚刚。你把钥匙插进锁孔的那一下，我攥着铜钱。虎口忽然痒了一下。"</button>
+                `;
+                const linesA = [
+                    { text: '房门虚掩着。走廊灯从门缝漏进来，在木地板上切出一道细长的光线。', cls: 'narration' },
+                    { text: '林煦走到门口，没有推门。他把右手从门缝伸出去——虎口朝上。', cls: 'narration' },
+                    { text: '走廊里静了片刻。然后另一只手从门缝另一侧伸过来。虎口对着虎口。两道牙印在昏暗的光线里重合。', cls: 'narration' },
+                    { text: '"你的右手上，也有我的牙印了。不是景泽的——是我的。你什么时候发现的？"', cls: 'jing' },
+                ];
+                renderNarrative(linesA);
+                bindChoiceA();
+            }
+
+            function bindChoiceA() {
+                document.getElementById('choiceA1')?.addEventListener('click', () => showEpilogueA('A'));
+                document.getElementById('choiceB1')?.addEventListener('click', () => showEpilogueA('B'));
+            }
+
+            function showEpilogueA(choice) {
+                playSound('click');
+                choiceButtons.style.display = 'none';
+                const lines = [
+                    { text: '"所以你不是在回答我——你是在说：我知道。你一直知道。从三岁把叶子递给我的时候。"', cls: 'jing' },
+                    { text: '他举起他们交握的手。两枚牙印正好在接缝处，像锁的两半终于合上了。', cls: 'narration' },
+                    { text: '"你第一次在银杏树下递叶子给我的时候——那时候你三岁。你不记得前世。但你的右手记得。"', cls: 'jing' },
+                    { text: '他把虎口贴在林煦虎口上，轻轻摩擦——痂擦着痂，旧疤对着新痕。', cls: 'narration' },
+                    { text: '', cls: 'break' },
+                    { text: '三中高一（七）班换了一个新的班主任。开学点名时，有一个学生从来没有来过——景铭，学籍档案上备注："因病休学。预计复学时间：无期限。"', cls: 'narration' },
+                    { text: '林煦考上了南方的大学，每天早上用小电锅煮粥。周末去便利店打工，攒钱买下了一枚旧铜钱。', cls: 'narration' },
+                    { text: '他的虎口上，牙印没有褪。每一次分手后他都会给同一个人打电话——一个永远十七岁的少年。', cls: 'narration' },
+                    { text: '又过了许多年。他在南方一座小城开了一间钟表铺。某个深秋的下午，一个十七岁的少年推门进来。', cls: 'narration' },
+                    { text: '"我路过。银杏叶黄了。你记不记得——你三岁那年递给我的那一片？"', cls: 'jing' },
+                    { text: '他摊开右手——虎口上两道牙印已经完全重合，不是结痂，是长在了一起。', cls: 'narration' },
+                    { text: choice === 'A' ? '"记得。给你吧——反正我还有很多片。"' : '"你每年都问我记不记得。答案是记得。你可以不用再问了。"', cls: 'lin' },
+                    { text: '屏幕淡出为一片金黄色的光——银杏林，深秋，满地落叶。远处两个少年的剪影蹲在树下。他们的影子叠在一起，像一枚合上的铜钱。', cls: 'ending-visual' },
+                ];
+                renderNarrative(lines);
+                playSound('chime');
+            }
+
+            // ==================== 结局B ====================
+            function renderEndingB() {
+                choiceButtons.style.display = 'none';
+                const lines = [
+                    { text: '那个晚上之后，一切照旧。林煦回学校上课，坐在教室里听老师讲他已经听不懂的课。景铭没有再来找他。', cls: 'narration' },
+                    { text: '一个月后，林煦从学校回到家，发现隔壁那间房空了。灶台上还有半锅冷掉的白粥，保温桶底下压着一张字条："你赢了。"', cls: 'narration' },
+                    { text: '他把字条翻过来。背面写着银行账号和密码——密码是193201。景铭把所有积蓄都留给了他。', cls: 'narration' },
+                    { text: '他考上了大学。报到那天在火车站看见一个背影——十七八岁的少年，瘦高，站在月台上。他愣了一下，然后发现那个人只是穿着相似的衣服。不是他。', cls: 'narration' },
+                    { text: '大学第一年，他交了一个女朋友。叫许晴——和周婉清只差一个字。分手的那天，许晴说："你心里有一个人。你每次说到\'他\'的时候，你的手会不自觉地去摸虎口。"', cls: 'narration' },
+                    { text: '他低头看自己的手。虎口上一圈极淡的牙印——不知道什么时候浮上来的。是一枚新的——从他自己的骨头里长出来的。', cls: 'narration' },
+                    { text: '从那以后，他不再交朋友。他的身体停止衰老——不是像景铭那样在十七岁冻住，而是以极慢的速度凋零。他开始在每一个深夜醒来，虎口发痒，心脏漏跳半拍。', cls: 'narration' },
+                    { text: '他知道那种感觉——一百多年前，景铭在松花江边站了很久，心跳忽然快了起来。那根线在收紧。', cls: 'narration' },
+                    { text: '他知道了景铭在哪里。不是通过线索——是通过骨髓里的共振。', cls: 'narration' },
+                    { text: '他花了很长时间才找到他。那是另一个城市，另一条种满银杏的街。他在街角看见一个三岁的小孩蹲在树下捡叶子。', cls: 'narration' },
+                    { text: '小孩抬头，把叶子递给他——"哥哥，给你。"他蹲下来，接过叶子。虎口擦过小孩的手背，牙印微微发烫。', cls: 'narration' },
+                    { text: '而他身后，一个永远十七岁的少年站在银杏树另一侧，手里攥着半枚旧铜钱，虎口上的旧牙印在夕阳里泛着苍白的颜色。', cls: 'narration' },
+                    { text: '"你来了。"', cls: 'jing' },
+                    { text: '"是。我找你很久了。"', cls: 'lin' },
+                    { text: '"多久？"', cls: 'jing' },
+                    { text: '林煦低头看着自己虎口上那圈牙印——它已经烙了太久，再也褪不掉。"从你走的那天起。"', cls: 'lin' },
+                    { text: '银杏叶在他们之间飘落。两个永远的少年隔着满地金黄的叶子对视，虎口上的牙印在相望中同时微微发烫。', cls: 'ending-visual' },
+                ];
+                renderNarrative(lines);
+                playSound('heartbeat');
+            }
+
+            // ==================== 结局C ====================
+            function renderEndingC() {
+                choiceButtons.style.display = 'none';
+                const lines = [
+                    { text: '林煦伸出的右手被景铭握住了。但这一次，他反握回去，不是十指相扣——是把景铭的手掌翻转，虎口朝上，和自己的虎口并排。', cls: 'narration' },
+                    { text: '他把另一只手从口袋里抽出来。掌心里是那枚裂开的铜钱。他把两半铜钱分别放进景铭的虎口和自己虎口的牙印上——裂缝刚刚好嵌进去。', cls: 'narration' },
+                    { text: '一道金红色的光从铜钱裂缝里透出来。光越来越亮——不是灼热，是温暖，像小时候在河汊子里摸到的水温。', cls: 'narration' },
+                    { text: '那条怪鱼从光中游出。它没有变大——还是巴掌大，灰绿色，和光绪八年一模一样。它绕着他俩游了一圈，停在林煦面前。', cls: 'narration' },
+                    { text: '它张开嘴。不是吐出药丸——是吐出一句话。那声音不是任何语言，但他们都听懂了："你终于来了。他等了你很久。很久。"', cls: 'narration' },
+                    { text: '"你想好了？这一次——不会再有下一世。我不会去找你。你也不会来找我。就是这里。就是现在。"', cls: 'jing' },
+                    { text: '林煦没有回答。他伸手把琉璃瓶从窗台上拿下来，放进景铭手里。然后俯身把嘴唇压在景铭的嘴唇上——不是封口，是回应。', cls: 'narration' },
+                    { text: '一百年前在海底，景泽用嘴唇封住他的嘴把药丸推进去。一百年后，林煦顶开他的齿关，把积攒了一生的氧气全数渡还给他。', cls: 'narration' },
+                    { text: '他们分开时，怪鱼发出一声低沉的、呜咽般的嗡鸣。金红色的光从它鳞片上剥离，笼罩住两人。他们的身体在光里变得透明。', cls: 'narration' },
+                    { text: '最后消失的是虎口上的牙印——两枚牙印在虚空中悬浮了片刻，然后合在一起，轻轻落进琉璃瓶中。瓶子不再是空的了。', cls: 'narration' },
+                    { text: '现实中，所有关于他们两人的痕迹被抹去。洛城的老楼里，六楼那间房的灯灭了，门锁弹开，里面空无一物。', cls: 'narration' },
+                    { text: '只有一份空白的问卷链接存在于某个硬盘的深处。点开只有一行字：', cls: 'narration' },
+                    { text: '"物竞天择。适者，是走得动的那个。他们同时走。没有落后的人。"', cls: 'ending-visual' },
+                    { text: '海底。一艘沉船的残骸静静躺着。两条巴掌大的灰绿色小鱼从舷窗游过，尾巴有金红色的边。它们绕着桅杆转了一圈，然后游向海面。阳光从水面透下来，把它们照成两枚发光的铜钱。不再有人醒来。不再有人寻找。', cls: 'ending-visual' },
+                ];
+                renderNarrative(lines);
+                playSound('chime');
+            }
+
+            // ==================== 结局D ====================
+            function renderEndingD() {
+                choiceButtons.style.display = 'none';
+                const lines = [
+                    { text: '门打开的那一刻，林煦说"好"——他说这个字的时候窗外有两棵银杏树正在落叶。一片接着一片，像被这个字惊动了。', cls: 'narration' },
+                    { text: '景铭闭上眼睛。再睁开时，眼眶是红的，但眼睛在笑——是一种被满足了太多次、但每一次都仍然感到震惊的笑。', cls: 'narration' },
+                    { text: '他伸手，把林煦的右手抬起来。虎口上，牙印还在，但从褐色变成了极淡的月白色。他把自己虎口贴上去，然后低头亲了一下那两枚并排的旧疤。', cls: 'narration' },
+                    { text: '"好。你说的。一百多年的账，从今天起——分期还。每一顿早餐还一年。每一次你忘带伞还一年。"', cls: 'jing' },
+                    { text: '他们从那天起，没有再分开。林煦考上了本地大学，景铭在他学校旁边开了一间钟表铺。每天早上一起吃粥，晚上在江边散步。', cls: 'narration' },
+                    { text: '然而，林煦五十岁那年，开始发现一些事情不太对。他发现自己的白发在某个早上少了——黑发重新长出来。他的手不再干燥起皱。', cls: 'narration' },
+                    { text: '他的虎口上那圈牙印——本来已经淡得几乎看不见了，此刻重新从皮肤底下泛上来，像新刺的青。他在镜子里看自己的脸。四十五岁。四十岁。三十五岁。三十岁。', cls: 'narration' },
+                    { text: '景铭推门进来，手里端着粥。他看着林煦——没有震惊，没有困惑，只有一种极其安静的、像是在等这一刻等了很久的神情。', cls: 'narration' },
+                    { text: '"你发现了。"', cls: 'jing' },
+                    { text: '"我吃了你煮的粥。吃了很多。每一天都是。不是一次——是每一天都在把那条鱼给你的东西，匀进我的骨头里。你把自己的永生分给了我一半。"', cls: 'lin' },
+                    { text: '"是。从你三岁开始。不是一次给你——是每一次你喝一口粥，我分给你一点点。不想让你走。"', cls: 'jing' },
+                    { text: '窗外，银杏树开始反向生长——从落叶回到金黄，从金黄回到嫩绿，从嫩绿回到芽苞。不是时间倒流，是这间屋子里住着两个永生者。', cls: 'narration' },
+                    { text: '像一条莫比乌斯环——头咬住尾，起点就是终点。没有来生，只有今生永不到头。', cls: 'narration' },
+                    { text: '两个并排坐在床边的少年背影，窗外银杏树发芽、茂盛、枯黄、凋零，再发芽。虎口贴在一起——各自的牙印都在褪色，但接缝处长出了一道新的、细细的银白色纹路，像铜钱上刻痕的拓印。头咬尾，两个人，一圈，永生永世。', cls: 'ending-visual' },
+                ];
+                renderNarrative(lines);
+                playSound('chime');
+            }
+
+            // ==================== 切换结局 ====================
+            switchBtn.addEventListener('click', () => {
+                const endings = ['A', 'B', 'C', 'D'];
+                const idx = endings.indexOf(currentEnding);
+                currentEnding = endings[(idx + 1) % 4];
+                localStorage.setItem('currentEnding', currentEnding);
+                playSound('click');
+                initEnding();
+            });
+
+            function initEnding() {
+                setEndingStyle(currentEnding);
+                switch (currentEnding) {
+                    case 'A':
+                        renderEndingA();
+                        break;
+                    case 'B':
+                        renderEndingB();
+                        break;
+                    case 'C':
+                        renderEndingC();
+                        break;
+                    case 'D':
+                        renderEndingD();
+                        break;
+                }
+                console.log('当前结局：' + currentEnding);
+            }
+
+            // 页面加载时尝试从localStorage恢复
+            window.addEventListener('load', () => {
+                const saved = localStorage.getItem('currentEnding');
+                if (saved && ['A', 'B', 'C', 'D'].includes(saved)) {
+                    currentEnding = saved;
+                }
+                initEnding();
+            });
+        })();
+    </script>
+</body>
+</html>

@@ -1,0 +1,931 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>铜钱与牙印 · 第八章 · 对峙·他生气了</title>
+    <style>
+        :root {
+            --bg-void: #0a0a0a;
+            --bg-room: #1a1815;
+            --bg-phone: #f5f0e6;
+            --text-main: #c4a97d;
+            --text-dim: #8a7a5e;
+            --text-bright: #e0d0a0;
+            --text-blood: #8b0000;
+            --text-cold: #9ab0c0;
+            --accent-goldred: #d4451e;
+            --accent-copper: #b8863c;
+            --font-serif: 'Noto Serif SC', 'STSong', 'SimSun', 'KaiTi', '华文楷体', 'Georgia', 'Times New Roman',
+                serif;
+            --font-mobile: 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans SC', sans-serif;
+            --transition-speed: 0.5s;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        html,
+        body {
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            background: #000;
+            font-family: var(--font-serif);
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+            user-select: none;
+            -webkit-user-select: none;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        /* ============ 全局覆盖层 ============ */
+        .scene-shell {
+            position: fixed;
+            inset: 0;
+            z-index: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: opacity 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .scene-shell.hidden {
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        /* ============ 阶段容器 ============ */
+        .stage-view {
+            position: fixed;
+            inset: 0;
+            z-index: 2;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.7s cubic-bezier(0.4, 0, 0.2, 1);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-direction: column;
+            padding: 1.5rem;
+        }
+        .stage-view.active {
+            opacity: 1;
+            pointer-events: auto;
+            z-index: 3;
+        }
+
+        /* ============ 阶段1：手机消息冲击 ============ */
+        #stagePhone .phone-frame {
+            width: 380px;
+            max-width: 90vw;
+            background: #1c1a16;
+            border-radius: 22px;
+            border: 2.5px solid #3a352a;
+            box-shadow: 0 0 40px rgba(0, 0, 0, 0.7), 0 0 100px rgba(140, 110, 60, 0.08);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            max-height: 70vh;
+        }
+        #stagePhone .phone-header {
+            background: #1c1a16;
+            padding: 10px 14px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            border-bottom: 1px solid rgba(180, 150, 100, 0.12);
+            flex-shrink: 0;
+        }
+        #stagePhone .phone-header .contact-avatar {
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            background: radial-gradient(ellipse at 40% 35%, #d4a550 0%, #b8863c 45%, #7a5020 80%);
+            border: 1.5px solid #6b4020;
+            flex-shrink: 0;
+        }
+        #stagePhone .phone-header .contact-name {
+            color: #c4a97d;
+            font-family: var(--font-mobile);
+            font-size: 0.8rem;
+            letter-spacing: 0.05em;
+            font-weight: 500;
+        }
+        #stagePhone .chat-body {
+            flex: 1;
+            background: #f5f0e6;
+            padding: 12px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            min-height: 240px;
+            max-height: 45vh;
+            -webkit-overflow-scrolling: touch;
+        }
+        #stagePhone .msg-bubble {
+            max-width: 75%;
+            padding: 9px 13px;
+            border-radius: 16px;
+            font-family: var(--font-mobile);
+            font-size: 0.78rem;
+            line-height: 1.5;
+            letter-spacing: 0.03em;
+            word-break: break-word;
+            animation: msgPop 0.3s ease-out;
+        }
+        @keyframes msgPop {
+            from {
+                opacity: 0;
+                transform: translateY(8px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        #stagePhone .msg-bubble.received {
+            align-self: flex-start;
+            background: #e8f0f5;
+            color: #2a2520;
+            border-bottom-left-radius: 4px;
+            border: 1px solid rgba(180, 160, 140, 0.2);
+            margin-right: 20%;
+        }
+        #stagePhone .msg-bubble.sent {
+            align-self: flex-end;
+            background: #d4c9a8;
+            color: #2a2520;
+            border-bottom-right-radius: 4px;
+            margin-left: 20%;
+        }
+        #stagePhone .typing-indicator {
+            align-self: flex-start;
+            font-family: var(--font-mobile);
+            font-size: 0.65rem;
+            color: #aaa;
+            letter-spacing: 0.04em;
+            font-style: italic;
+            padding-left: 8px;
+            animation: typingPulse 1s ease-in-out infinite;
+        }
+        @keyframes typingPulse {
+            0%,
+            100% {
+                opacity: 0.3;
+            }
+            50% {
+                opacity: 0.8;
+            }
+        }
+
+        /* ============ 阶段2：对峙叙事 ============ */
+        #stageConfrontation .narrative-panel {
+            width: 85vw;
+            max-width: 650px;
+            max-height: 75vh;
+            overflow-y: auto;
+            -webkit-overflow-scrolling: touch;
+            padding: 1.5rem 1rem;
+            display: flex;
+            flex-direction: column;
+            gap: 1.2rem;
+            -webkit-mask-image: linear-gradient(to bottom, transparent 0%, black 4%, black 92%, transparent 100%);
+            mask-image: linear-gradient(to bottom, transparent 0%, black 4%, black 92%, transparent 100%);
+        }
+        #stageConfrontation .narrative-line {
+            color: var(--text-main);
+            font-size: 0.95rem;
+            line-height: 2;
+            letter-spacing: 0.06em;
+            text-shadow: 0 0 6px rgba(180, 150, 100, 0.15);
+            opacity: 0;
+            transition: opacity 0.5s;
+            text-align: left;
+        }
+        #stageConfrontation .narrative-line.visible {
+            opacity: 1;
+        }
+        #stageConfrontation .narrative-line.jing-speech {
+            color: #c9b090;
+            font-style: italic;
+            padding-left: 1.2em;
+            border-left: 2px solid rgba(180, 150, 100, 0.2);
+        }
+        #stageConfrontation .narrative-line.lin-speech {
+            color: #b0a080;
+            padding-left: 1.2em;
+            border-left: 2px solid rgba(160, 140, 100, 0.15);
+        }
+        #stageConfrontation .narrative-line.narration {
+            color: #9a8b6e;
+            font-style: italic;
+            text-align: center;
+            font-size: 0.82rem;
+            letter-spacing: 0.08em;
+            opacity: 0.7;
+        }
+        #stageConfrontation .narrative-line.blood {
+            color: #8b0000;
+            text-shadow: 0 0 8px rgba(139, 0, 0, 0.4);
+        }
+        #stageConfrontation .choice-container {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            margin-top: 1rem;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.6s;
+        }
+        #stageConfrontation .choice-container.visible {
+            opacity: 1;
+            pointer-events: auto;
+        }
+        #stageConfrontation .choice-btn {
+            font-family: var(--font-serif);
+            font-size: 0.85rem;
+            letter-spacing: 0.06em;
+            color: var(--text-main);
+            background: rgba(20, 17, 12, 0.6);
+            border: 1px solid rgba(180, 150, 100, 0.4);
+            padding: 10px 18px;
+            cursor: pointer;
+            border-radius: 4px;
+            text-align: left;
+            transition: all 0.4s;
+            backdrop-filter: blur(3px);
+            -webkit-backdrop-filter: blur(3px);
+            line-height: 1.6;
+        }
+        #stageConfrontation .choice-btn:hover {
+            border-color: rgba(210, 170, 110, 0.7);
+            color: #d4b87a;
+            box-shadow: 0 0 18px rgba(180, 140, 80, 0.2);
+            background: rgba(30, 24, 16, 0.75);
+        }
+        #stageConfrontation .choice-hint {
+            font-size: 0.65rem;
+            color: #8a7a5e;
+            font-style: italic;
+            letter-spacing: 0.04em;
+            opacity: 0.6;
+        }
+
+        /* ============ 阶段3：黑屏苏醒 ============ */
+        #stageWakeUp .wakeup-text {
+            text-align: center;
+            color: var(--text-main);
+            font-size: 1rem;
+            letter-spacing: 0.08em;
+            line-height: 2.2;
+            text-shadow: 0 0 10px rgba(180, 150, 100, 0.25);
+            animation: fadeInSlow 2s ease-out;
+        }
+        @keyframes fadeInSlow {
+            from {
+                opacity: 0;
+            }
+            to {
+                opacity: 1;
+            }
+        }
+        #stageWakeUp .wakeup-sub {
+            margin-top: 1.5rem;
+            font-size: 0.72rem;
+            color: #8a7a5e;
+            letter-spacing: 0.1em;
+            opacity: 0.5;
+            text-align: center;
+            font-style: italic;
+        }
+
+        /* 黑屏覆盖 */
+        .blackout {
+            position: fixed;
+            inset: 0;
+            z-index: 10;
+            background: #000;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.6s;
+        }
+        .blackout.active {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        .continue-hint {
+            text-align: center;
+            color: #8a7a5e;
+            font-size: 0.65rem;
+            letter-spacing: 0.1em;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 1s;
+            cursor: pointer;
+            font-family: var(--font-serif);
+            margin-top: 1.5rem;
+            animation: hintPulse 3s ease-in-out infinite;
+        }
+        @keyframes hintPulse {
+            0%,
+            100% {
+                opacity: 0.3;
+            }
+            50% {
+                opacity: 0.7;
+            }
+        }
+        .continue-hint.visible {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        /* 响应式 */
+        @media (max-width: 768px) {
+            #stagePhone .phone-frame {
+                width: 92vw;
+                max-width: 92vw;
+                border-radius: 16px;
+                border-width: 2px;
+            }
+            #stagePhone .msg-bubble {
+                font-size: 0.7rem;
+                padding: 7px 10px;
+                border-radius: 12px;
+            }
+            #stageConfrontation .narrative-panel {
+                width: 92vw;
+                max-height: 70vh;
+                gap: 0.8rem;
+            }
+            #stageConfrontation .narrative-line {
+                font-size: 0.78rem;
+                line-height: 1.7;
+                letter-spacing: 0.04em;
+            }
+            #stageConfrontation .choice-btn {
+                font-size: 0.72rem;
+                padding: 8px 14px;
+            }
+            #stageWakeUp .wakeup-text {
+                font-size: 0.82rem;
+            }
+        }
+        @media (max-width: 480px) {
+            #stagePhone .phone-frame {
+                width: 96vw;
+                border-radius: 12px;
+            }
+            #stagePhone .msg-bubble {
+                font-size: 0.65rem;
+                padding: 6px 8px;
+                max-width: 80%;
+            }
+            #stageConfrontation .narrative-line {
+                font-size: 0.68rem;
+                line-height: 1.55;
+                letter-spacing: 0.03em;
+            }
+            #stageConfrontation .choice-btn {
+                font-size: 0.65rem;
+                padding: 7px 10px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- 黑屏覆盖 -->
+    <div class="blackout" id="blackoutOverlay"></div>
+
+    <!-- ============ 阶段1：手机消息冲击 ============ -->
+    <div class="stage-view active" id="stagePhone">
+        <div class="phone-frame">
+            <div class="phone-header">
+                <div class="contact-avatar"></div>
+                <span class="contact-name">小景哥</span>
+            </div>
+            <div class="chat-body" id="chatBodyPhone"></div>
+        </div>
+        <div class="continue-hint" id="phoneContinueHint" style="margin-top:1rem;">— 阅读完消息后点击继续 —</div>
+    </div>
+
+    <!-- ============ 阶段2：对峙叙事 ============ -->
+    <div class="stage-view" id="stageConfrontation">
+        <div class="narrative-panel" id="narrativePanel"></div>
+        <div class="choice-container" id="choiceContainer"></div>
+    </div>
+
+    <!-- ============ 阶段3：黑屏苏醒 ============ -->
+    <div class="stage-view" id="stageWakeUp">
+        <div class="wakeup-text">
+            <p>你醒来的时候，躺在一张陌生的床上。</p>
+            <p>这不是你的房间。但书桌上有一支你认识的钢笔。</p>
+            <p>书架上有<br>一片银杏叶，塑封好的，金黄色的。</p>
+            <p>床头柜上放着一个白色蓝花的保温桶。<br>桶里是广府白粥，还温着。</p>
+        </div>
+        <div class="wakeup-sub">—— 景铭 ——</div>
+        <div class="continue-hint visible" id="wakeUpContinueHint" style="margin-top:2rem;">— 点击进入房间 → —</div>
+    </div>
+
+    <script>
+        (function() {
+            // ==================== DOM引用 ====================
+            const blackoutOverlay = document.getElementById('blackoutOverlay');
+            const stagePhone = document.getElementById('stagePhone');
+            const stageConfrontation = document.getElementById('stageConfrontation');
+            const stageWakeUp = document.getElementById('stageWakeUp');
+            const chatBodyPhone = document.getElementById('chatBodyPhone');
+            const phoneContinueHint = document.getElementById('phoneContinueHint');
+            const narrativePanel = document.getElementById('narrativePanel');
+            const choiceContainer = document.getElementById('choiceContainer');
+            const wakeUpContinueHint = document.getElementById('wakeUpContinueHint');
+
+            let currentStage = 'phone';
+            let isTransitioning = false;
+            let narrativeLines = [];
+            let choiceSelected = null;
+
+            // ==================== 音效系统 ====================
+            let audioCtx = null;
+
+            function getAudioCtx() {
+                if (!audioCtx) {
+                    audioCtx = new(window.AudioContext || window.webkitAudioContext)();
+                }
+                if (audioCtx.state === 'suspended') audioCtx.resume();
+                return audioCtx;
+            }
+
+            function playMessageSound(volume = 0.08, freq = 60) {
+                try {
+                    const ctx = getAudioCtx();
+                    const now = ctx.currentTime;
+                    const osc = ctx.createOscillator();
+                    const gain = ctx.createGain();
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(freq, now);
+                    osc.frequency.setValueAtTime(freq - 5, now + 0.04);
+                    gain.gain.setValueAtTime(volume, now);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.25);
+                    osc.connect(gain);
+                    gain.connect(ctx.destination);
+                    osc.start(now);
+                    osc.stop(now + 0.25);
+                } catch (e) { /* 静默 */ }
+            }
+
+            function playHeartbeat(volume = 0.05) {
+                try {
+                    const ctx = getAudioCtx();
+                    const now = ctx.currentTime;
+                    for (let i = 0; i < 2; i++) {
+                        const t = now + i * 0.65;
+                        const osc = ctx.createOscillator();
+                        const gain = ctx.createGain();
+                        osc.type = 'sine';
+                        osc.frequency.setValueAtTime(48, t);
+                        osc.frequency.exponentialRampToValueAtTime(20, t + 0.35);
+                        gain.gain.setValueAtTime(0.001, t);
+                        gain.gain.setValueAtTime(volume, t + 0.04);
+                        gain.gain.exponentialRampToValueAtTime(0.001, t + 0.4);
+                        osc.connect(gain);
+                        gain.connect(ctx.destination);
+                        osc.start(t);
+                        osc.stop(t + 0.4);
+                    }
+                } catch (e) { /* 静默 */ }
+            }
+
+            function playDoorClick() {
+                try {
+                    const ctx = getAudioCtx();
+                    const now = ctx.currentTime;
+                    const osc = ctx.createOscillator();
+                    const gain = ctx.createGain();
+                    osc.type = 'square';
+                    osc.frequency.setValueAtTime(300, now);
+                    osc.frequency.setValueAtTime(100, now + 0.07);
+                    gain.gain.setValueAtTime(0.12, now);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.1);
+                    osc.connect(gain);
+                    gain.connect(ctx.destination);
+                    osc.start(now);
+                    osc.stop(now + 0.1);
+                } catch (e) { /* 静默 */ }
+            }
+
+            function playStrikeSound() {
+                try {
+                    const ctx = getAudioCtx();
+                    const now = ctx.currentTime;
+                    const osc = ctx.createOscillator();
+                    const gain = ctx.createGain();
+                    osc.type = 'sawtooth';
+                    osc.frequency.setValueAtTime(120, now);
+                    osc.frequency.exponentialRampToValueAtTime(30, now + 0.2);
+                    gain.gain.setValueAtTime(0.35, now);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.25);
+                    osc.connect(gain);
+                    gain.connect(ctx.destination);
+                    osc.start(now);
+                    osc.stop(now + 0.25);
+                } catch (e) { /* 静默 */ }
+            }
+
+            function playClickSound() {
+                try {
+                    const ctx = getAudioCtx();
+                    const now = ctx.currentTime;
+                    const osc = ctx.createOscillator();
+                    const gain = ctx.createGain();
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(200, now);
+                    osc.frequency.exponentialRampToValueAtTime(35, now + 0.1);
+                    gain.gain.setValueAtTime(0.15, now);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.15);
+                    osc.connect(gain);
+                    gain.connect(ctx.destination);
+                    osc.start(now);
+                    osc.stop(now + 0.15);
+                } catch (e) { /* 静默 */ }
+            }
+
+            // ==================== 阶段管理 ====================
+            function switchStage(fromStage, toStage) {
+                if (isTransitioning) return;
+                isTransitioning = true;
+
+                const stages = { phone: stagePhone, confrontation: stageConfrontation, wakeup: stageWakeUp };
+                const fromEl = stages[fromStage];
+                const toEl = stages[toStage];
+
+                if (fromEl) fromEl.classList.remove('active');
+                blackoutOverlay.classList.add('active');
+
+                setTimeout(() => {
+                    blackoutOverlay.classList.remove('active');
+                    if (toEl) toEl.classList.add('active');
+                    currentStage = toStage;
+                    isTransitioning = false;
+
+                    if (toStage === 'confrontation') startConfrontation();
+                    if (toStage === 'wakeup') onWakeUpEnter();
+                }, 500);
+            }
+
+            // ==================== 阶段1：手机消息 ====================
+            const phoneMessages = [
+                { text: '填完了？', delay: 800 },
+                { text: '谢谢。', delay: 600 },
+                { text: '但我刚才看到你和一个女生一起走出校门。', delay: 1200 },
+                { text: '挽着你的胳膊。', delay: 900 },
+                { text: '那是谁？', delay: 1000 },
+                { type: 'typing', delay: 2500 },
+                { text: '不用解释。', delay: 800 },
+                { text: '我知道她叫周婉清。', delay: 1000 },
+                { text: '我早就知道。', delay: 900 },
+                { text: '林煦，我们得谈谈。你房间的灯亮着。我上来。', delay: 1800 },
+            ];
+
+            phoneContinueHint.addEventListener('click', () => {
+                if (currentStage === 'phone' && !isTransitioning) {
+                    playClickSound();
+                    switchStage('phone', 'confrontation');
+                }
+            });
+
+            async function playPhoneMessages() {
+                chatBodyPhone.innerHTML = '';
+                phoneContinueHint.classList.remove('visible');
+
+                for (const msg of phoneMessages) {
+                    if (msg.type === 'typing') {
+                        const typing = document.createElement('div');
+                        typing.classList.add('typing-indicator');
+                        typing.textContent = '对方正在输入...';
+                        chatBodyPhone.appendChild(typing);
+                        chatBodyPhone.scrollTop = chatBodyPhone.scrollHeight;
+                        await new Promise(r => setTimeout(r, msg.delay));
+                        typing.remove();
+                        continue;
+                    }
+                    const bubble = document.createElement('div');
+                    bubble.classList.add('msg-bubble', 'received');
+                    bubble.textContent = msg.text;
+                    chatBodyPhone.appendChild(bubble);
+                    chatBodyPhone.scrollTop = chatBodyPhone.scrollHeight;
+
+                    // 音效渐变
+                    const soundVol = msg.text.includes('我上来') ? 0.18 : 0.06;
+                    const soundFreq = msg.text.includes('我上来') ? 45 : 55;
+                    playMessageSound(soundVol, soundFreq);
+
+                    if (msg.text.includes('我上来')) {
+                        playDoorClick();
+                    }
+                    if (msg.text.includes('那是谁')) {
+                        playHeartbeat(0.04);
+                    }
+
+                    await new Promise(r => setTimeout(r, msg.delay));
+                }
+
+                // 消息结束后显示继续提示
+                await new Promise(r => setTimeout(r, 2000));
+                phoneContinueHint.classList.add('visible');
+            }
+
+            // ==================== 阶段2：对峙叙事 ====================
+            const confrontationScript = [
+                { cls: 'jing-speech', text: '「你跟她在一起多久了？」', speaker: 'jing' },
+                { cls: 'narration', text: '他没有进门。他就站在门槛上，手垂在身侧。你注意到他的右手攥着，虎口上有那圈熟悉的旧牙印，此刻因为攥拳而泛白。',
+                    speaker: 'narration' },
+                { cls: 'lin-speech', text: '「……你认识婉清？」', speaker: 'lin' },
+                { cls: 'narration',
+                    text: '你想让自己的声音听起来理直气壮，但你的喉咙发紧。你从来没有怕过景铭，你不知道为什么现在会感到害怕。', speaker: 'narration' },
+                { cls: 'jing-speech', text: '「我问你多久了。」', speaker: 'jing' },
+                { cls: 'lin-speech', text: '「几个月。上学期开始的。怎么——」', speaker: 'lin' },
+                { cls: 'jing-speech', text: '「分手。」', speaker: 'jing' },
+                { cls: 'narration',
+                    text: '他说这两个字的时候语气很平，像在说「把门关上」或「吃饭了」。一种没有商量余地的陈述。', speaker: 'narration' },
+                { cls: 'lin-speech', text: '「……什么？」', speaker: 'lin' },
+                { cls: 'jing-speech', text: '「跟她分手。现在。给她打电话。」', speaker: 'jing' },
+                { cls: 'narration', text: '他往前走了一步。只一步。你后退了一步。', speaker: 'narration' },
+                { cls: 'lin-speech',
+                    text: '「景铭，你到底怎么了？我知道你一直照顾我，我感激你——但这件事跟你没关系。我喜欢谁是我自己的事，你不能——」',
+                    speaker: 'lin' },
+                { cls: 'jing-speech', text: '「你的？你自己的事？」', speaker: 'jing' },
+                { cls: 'narration', text: '他又往前走了一步。又一步。他的手松开了，换了个姿势。',
+                    speaker: 'narration' },
+                { cls: 'jing-speech',
+                    text: '「你问我为什么每年都给你过生日。你问我为什么从小就在你身边。你问我为什么对你好——好到你所有的朋友都觉得不正常。」',
+                    speaker: 'jing' },
+                { cls: 'narration', text: '他停住了。他们之间的距离近到——你能看清他眼睛里自己的倒影。', speaker: 'narration' },
+                { cls: 'jing-speech blood',
+                    text: '「因为你不是你自己的。你从来都不是。你生来就是要爱我的。你明白么？这不是为了看你对着一个女生笑。」',
+                    speaker: 'jing' },
+                { cls: 'narration',
+                    text: '你张了张嘴。你想说「你疯了」「你在说什么」「什么很久很久」。但你的声音被卡在喉咙里。因为你看见了他的眼神——疯狂的，令你无法理解的、沉重的、几乎可以触摸到的确信。',
+                    speaker: 'narration' },
+                { cls: 'lin-speech', text: '「我……我不知道你在说什么。周婉清是我的女朋友。我喜欢她。你不能——你没有权利——」',
+                    speaker: 'lin' },
+                { cls: 'jing-speech', text: '「我没有权利。」', speaker: 'jing' },
+                { cls: 'narration',
+                    text: '他重复了这几个字，然后伸出手。你下意识向后退了一步，你以为他要打你。但却没有，他只是把你眼角的一根睫毛轻轻地抹掉。但你宁愿是巴掌，而不是这个，温柔得令你毛骨悚然。',
+                    speaker: 'narration' },
+                { cls: 'jing-speech',
+                    text: '「姚乐怡说过一样的话。」',
+                    speaker: 'jing' },
+                { cls: 'narration',
+                    text: '姚乐怡是谁？', speaker: 'narration' },
+                { cls: 'lin-speech', text: '「我不认识她，景铭，小景哥——」', speaker: 'lin' },
+                { cls: 'jing-speech', text: '「是你。」', speaker: 'jing' },
+                { cls: 'lin-speech', text: '「什么？你疯了——」', speaker: 'lin' },
+                { cls: 'narration',
+                    text: '景铭没有回答。他举起右手，是打斗的姿势，只是把手掌抬起来，将他的虎口竖在你面前，像展示一件证据。',
+                    speaker: 'narration' },
+                { cls: 'jing-speech',
+                    text: '「这个牙印是你咬的，你很久以前咬的。你说你会认出我。你已经认出我了。你只是还没想起来。没关系。我会等你。我可以等——」',
+                    speaker: 'jing' },
+                { cls: 'narration',
+                    text: '他的声音忽然变了。像是一团冰，忽然变成了火——那种被压了太久太久，终于从一道裂缝里喷出来的火。他的手依然停在半空中，但他的声音已经掐住了你的喉咙。',
+                    speaker: 'narration' },
+                { cls: 'jing-speech blood',
+                    text: '「但我不能等——你跟别人在一起。我等不了这个。我等过三年，等过了二十四年，还等过十八年。哥哥，我不想再等了。这一世我不想再等了——你听见了吗——」',
+                    speaker: 'jing' },
+                { cls: 'narration',
+                    text: '哥哥？你的脑袋中像是有什么东西断掉了，发出咔哒一声。而景铭将手放下了。他的肩膀微微起伏，像是在努力把那些涌上来的东西重新压回骨头里。沉默持续了几秒。然后他重新开口，声音轻下来，轻到像在哄一个孩子。',
+                    speaker: 'narration' },
+                { cls: 'jing-speech',
+                    text: '「分手。婉清的事到此为止。这次我不会对她做什么——这一世我不想再做那种事了。但前提是，你答应我。现在。」',
+                    speaker: 'jing' },
+                { cls: 'narration',
+                    text: '你看着他的眼睛。那双凤眼。那是他从小看到大的眼睛，温和的、耐心的、永远站在他一侧的眼睛。此刻那里面没有恶意，只有一种铺天盖地的、无处安放的、沉甸甸的东西。是爱，毫无疑问是爱。但这份爱像一条没有尽头的隧道——走进去，就再也看不见光。',
+                    speaker: 'narration' },
+            ];
+
+            const choiceADialog = [
+                { cls: 'narration',
+                    text: '景铭看着你的眼睛。看了一会儿。然后笑了，这笑却与他平时看向你的不一样，似乎带着几丝嘲弄。',
+                    speaker: 'narration' },
+                { cls: 'jing-speech', text: '「好。」', speaker: 'jing' },
+                { cls: 'narration',
+                    text: '他只说了这一个字。然后他抬起手——你甚至来不及感觉到痛，视野就黑了。',
+                    speaker: 'narration' },
+                { cls: 'jing-speech blood',
+                    text: '「我知道你在骗我。你总是这样——嘴上说好，然后想办法从我身边逃走。没关系。这一次我会确保你走不掉。」',
+                    speaker: 'jing' },
+            ];
+
+            const choiceBDialog = [
+                { cls: 'narration',
+                    text: '景铭没有立刻回答。他低头看着自己的手——摊开，攥紧，再摊开。虎口上的牙印在灯光下泛着旧伤疤特有的苍白光泽。当他重新抬起头时，你看见他的眼眶红了。',
+                    speaker: 'narration' },
+                { cls: 'jing-speech',
+                    text: '「我也希望我能让你走。我试过。我试过很多次，但我做不到，哥哥。」',
+                    speaker: 'jing' },
+                { cls: 'narration', text: '他往前走了一步，这次没有停。', speaker: 'narration' },
+                { cls: 'jing-speech',
+                    text: '「你说你没有权利干涉你喜欢谁。你说得对。我没有权利。我有的只是时间——漫长到无法计算的时间，一次又一次的轮回，每一次都找到你，每一次都失去你。你觉得我疯了。也许我确实疯了。但这是你给我的——是你每一次离开我之前留给我的唯一的东西。所以——」',
+                    speaker: 'jing' },
+                { cls: 'narration',
+                    text: '他的动作快得你来不及反应。手刀劈在颈侧，干净利落，像是做过无数次。',
+                    speaker: 'narration' },
+                { cls: 'jing-speech blood',
+                    text: '「先睡一会儿吧，哥哥。」',
+                    speaker: 'jing' },
+            ];
+
+            async function typeNarrativeLine(lineData, targetPanel) {
+                const p = document.createElement('p');
+                p.classList.add('narrative-line');
+                if (lineData.cls) {
+                    lineData.cls.split(' ').forEach(c => p.classList.add(c));
+                }
+                p.textContent = lineData.text;
+                targetPanel.appendChild(p);
+                targetPanel.scrollTop = targetPanel.scrollHeight;
+
+                // 音效
+                if (lineData.speaker === 'jing') {
+                    playHeartbeat(0.04);
+                }
+                if (lineData.text.includes('手刀') || lineData.text.includes('劈在')) {
+                    playStrikeSound();
+                }
+                if (lineData.text.includes('门锁') || lineData.text.includes('我上来')) {
+                    playDoorClick();
+                }
+
+                await new Promise(r => setTimeout(r, 180));
+                p.classList.add('visible');
+
+                // 根据文本长度调整停留时间
+                const stayTime = Math.max(1200, lineData.text.length * 35);
+                await new Promise(r => setTimeout(r, stayTime));
+            }
+
+            async function startConfrontation() {
+                narrativePanel.innerHTML = '';
+                choiceContainer.innerHTML = '';
+                choiceContainer.classList.remove('visible');
+                choiceSelected = null;
+                narrativeLines = [];
+
+                // 逐行显示对峙对话
+                for (const line of confrontationScript) {
+                    await typeNarrativeLine(line, narrativePanel);
+                }
+
+                // 显示选项
+                choiceContainer.innerHTML = `
+                    <button class="choice-btn" id="choiceA">
+                        <strong>[选项A]</strong> 「……好。我会跟她说清楚。」<br>
+                        <span class="choice-hint">你在撒谎。你知道你在撒谎。但他不知道。也许你可以先稳住他，然后去找婉清，告诉她快跑——</span>
+                    </button>
+                    <button class="choice-btn" id="choiceB">
+                        <strong>[选项B]</strong> 「不。我不会跟她分手。景铭，不管你是谁，不管你说的是真的还是你疯了——我喜欢她。这件事不会改变。」<br>
+                        <span class="choice-hint">你说出口了。你的手在抖，但你说出口了。他脸上的表情没有变化——这比任何变化都可怕。</span>
+                    </button>
+                `;
+                choiceContainer.classList.add('visible');
+
+                document.getElementById('choiceA').addEventListener('click', () => handleChoice('A'));
+                document.getElementById('choiceB').addEventListener('click', () => handleChoice('B'));
+            }
+
+            async function handleChoice(choice) {
+                if (isTransitioning || choiceSelected) return;
+                choiceSelected = choice;
+                isTransitioning = true;
+                playClickSound();
+
+                // 隐藏选项
+                choiceContainer.classList.remove('visible');
+                choiceContainer.innerHTML = '';
+
+                // 添加林煦的回答
+                const answerText = choice === 'A' ?
+                    '「……好。我会跟她说清楚。」' :
+                    '「不。我不会跟她分手。景铭，不管你是谁，不管你说的是真的还是你疯了——我喜欢她。这件事不会改变。」';
+                const answerLine = { cls: 'lin-speech', text: answerText, speaker: 'lin' };
+                await typeNarrativeLine(answerLine, narrativePanel);
+
+                await new Promise(r => setTimeout(r, 800));
+
+                // 播放后续对话
+                const dialog = choice === 'A' ? choiceADialog : choiceBDialog;
+                for (const line of dialog) {
+                    await typeNarrativeLine(line, narrativePanel);
+                }
+
+                // 黑屏过渡
+                await new Promise(r => setTimeout(r, 1500));
+                blackoutOverlay.classList.add('active');
+
+                // 显示苏醒文字
+                setTimeout(() => {
+                    switchStage('confrontation', 'wakeup');
+                }, 600);
+            }
+
+            function onWakeUpEnter() {
+                playHeartbeat(0.03);
+                wakeUpContinueHint.classList.add('visible');
+            }
+
+            wakeUpContinueHint.addEventListener('click', () => {
+                if (currentStage === 'wakeup' && !isTransitioning) {
+                    playClickSound();
+                    playDoorClick();
+                    // 触发场景切换
+                    if (window.gameAPI && typeof window.gameAPI.switchToScene === 'function') {
+                        window.gameAPI.switchToScene('scene-3');
+                        if (window.gameAPI.updateState) {
+                            window.gameAPI.updateState({ currentScene: 'scene-3' });
+                        }
+                    } else {
+                        // 独立运行回退
+                        const toast = document.createElement('div');
+                        toast.style.cssText = `
+                            position:fixed;inset:0;z-index:9999;display:flex;
+                            align-items:center;justify-content:center;
+                            background:#0a0a0a;color:#c4a97d;
+                            font-family:'Noto Serif SC','STSong',serif;
+                            font-size:1rem;letter-spacing:0.08em;
+                            text-align:center;flex-direction:column;gap:0.8rem;
+                            opacity:1;transition:opacity 1.2s;
+                        `;
+                        toast.innerHTML = `
+                            <p>🚪 进入房间</p>
+                            <p style="font-size:0.7rem;opacity:0.5;">正在进入第三章 · 囚室探索</p>
+                            <p style="font-size:0.55rem;opacity:0.3;">Scene-3 加载中…</p>
+                        `;
+                        document.body.appendChild(toast);
+                        setTimeout(() => {
+                            toast.style.opacity = '0';
+                            setTimeout(() => toast.remove(), 1200);
+                        }, 2800);
+                    }
+                }
+            });
+
+            // ==================== 键盘快捷键 ====================
+            document.addEventListener('keydown', (e) => {
+                if (isTransitioning) return;
+                if (e.key === ' ' || e.key === 'Enter') {
+                    if (currentStage === 'phone' && phoneContinueHint.classList.contains('visible')) {
+                        e.preventDefault();
+                        phoneContinueHint.click();
+                    }
+                    if (currentStage === 'wakeup' && wakeUpContinueHint.classList.contains('visible')) {
+                        e.preventDefault();
+                        wakeUpContinueHint.click();
+                    }
+                }
+                if (e.key === '1' && currentStage === 'confrontation' && !choiceSelected && !isTransitioning) {
+                    const btnA = document.getElementById('choiceA');
+                    if (btnA) btnA.click();
+                }
+                if (e.key === '2' && currentStage === 'confrontation' && !choiceSelected && !isTransitioning) {
+                    const btnB = document.getElementById('choiceB');
+                    if (btnB) btnB.click();
+                }
+            });
+
+            // ==================== 初始化 ====================
+            function init() {
+                console.log('🪙 《铜钱与牙印》第八章：对峙·他生气了');
+                console.log('📱 阶段1：手机消息冲击 → 🗣 阶段2：暴力对峙 → 🛏 阶段3：囚室苏醒');
+                console.log('—————————————————————————————');
+
+                currentStage = 'phone';
+                isTransitioning = false;
+                choiceSelected = null;
+                blackoutOverlay.classList.remove('active');
+                stagePhone.classList.add('active');
+                stageConfrontation.classList.remove('active');
+                stageWakeUp.classList.remove('active');
+                narrativePanel.innerHTML = '';
+                choiceContainer.innerHTML = '';
+                choiceContainer.classList.remove('visible');
+                phoneContinueHint.classList.remove('visible');
+                wakeUpContinueHint.classList.remove('visible');
+
+                playPhoneMessages();
+            }
+
+            // 暴露API
+            window.scene8API = { init, reset: init, getCurrentStage: () => currentStage };
+
+            init();
+            console.log('✅ 第八章初始化完成');
+        })();
+    </script>
+</body>
+</html>

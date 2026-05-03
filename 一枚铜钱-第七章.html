@@ -1,0 +1,603 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>铜钱与牙印 · 第七章 · 拼图·他必须爱你</title>
+    <style>
+        :root {
+            --bg-room: #1a1815;
+            --text-main: #c4a97d;
+            --text-dim: #8a7a5e;
+            --text-bright: #d4b87a;
+            --accent-goldred: #d4451e;
+            --glow-pulse: rgba(200, 150, 60, 0.3);
+            --font-serif: 'Noto Serif SC', 'STSong', 'SimSun', 'KaiTi', '华文楷体', 'Georgia', 'Times New Roman', serif;
+        }
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        html,
+        body {
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            background: #0a0806;
+            font-family: var(--font-serif);
+            user-select: none;
+            -webkit-user-select: none;
+            -webkit-tap-highlight-color: transparent;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .scene {
+            position: relative;
+            width: 100vw;
+            height: 100vh;
+            background: radial-gradient(ellipse at 50% 40%, #1e1b16 0%, #0a0806 70%);
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .room-layer {
+            position: absolute;
+            inset: 0;
+            z-index: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 2rem;
+            padding: 2rem;
+            pointer-events: auto;
+        }
+        .room-layer.dimmed {
+            pointer-events: none;
+            opacity: 0.3;
+            transition: opacity 1s;
+        }
+        .interactive-item {
+            width: 80px;
+            height: 100px;
+            cursor: pointer;
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 0.5rem;
+            transition: transform 0.4s, filter 0.4s;
+            z-index: 2;
+        }
+        .interactive-item:hover {
+            transform: translateY(-6px);
+        }
+        .interactive-item.activated {
+            filter: brightness(1.2);
+        }
+        .interactive-item .item-icon {
+            width: 64px;
+            height: 64px;
+            border-radius: 8px;
+            background: rgba(30, 20, 10, 0.7);
+            border: 2px solid rgba(180, 140, 100, 0.3);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.6rem;
+            color: rgba(200, 160, 100, 0.6);
+            position: relative;
+            transition: all 0.5s;
+            animation: itemGlow 3s ease-in-out infinite;
+        }
+        @keyframes itemGlow {
+            0%,
+            100% {
+                box-shadow: 0 0 4px rgba(200, 150, 60, 0.15);
+                border-color: rgba(180, 140, 100, 0.3);
+            }
+            50% {
+                box-shadow: 0 0 14px rgba(200, 150, 60, 0.35);
+                border-color: rgba(200, 160, 110, 0.55);
+            }
+        }
+        .interactive-item.activated .item-icon {
+            border-color: rgba(200, 160, 110, 0.6);
+            box-shadow: 0 0 8px rgba(200, 150, 60, 0.25);
+            animation: none;
+        }
+        .interactive-item .item-label {
+            font-size: 0.55rem;
+            letter-spacing: 0.08em;
+            color: #8a7a5e;
+            text-align: center;
+            opacity: 0.7;
+        }
+        .monologue-popup {
+            position: fixed;
+            bottom: 10%;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 10;
+            max-width: 550px;
+            width: 85vw;
+            background: rgba(20, 15, 10, 0.95);
+            border: 1px solid rgba(180, 150, 100, 0.6);
+            border-radius: 6px;
+            padding: 1.2rem 1.5rem;
+            color: var(--text-main);
+            font-size: 0.78rem;
+            line-height: 2;
+            letter-spacing: 0.05em;
+            text-align: left;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.6s;
+            backdrop-filter: blur(4px);
+            box-shadow: 0 0 30px rgba(0, 0, 0, 0.7);
+        }
+        .monologue-popup.show {
+            opacity: 1;
+            pointer-events: auto;
+        }
+        .monologue-popup .close-hint {
+            text-align: center;
+            font-size: 0.6rem;
+            color: #c4a060;
+            margin-top: 0.8rem;
+            letter-spacing: 0.1em;
+            cursor: pointer;
+            padding: 0.5rem;
+            border-top: 1px solid rgba(180, 150, 100, 0.2);
+            transition: color 0.3s;
+        }
+        .monologue-popup .close-hint:hover {
+            color: #d4b87a;
+        }
+        .assemble-overlay {
+            position: fixed;
+            inset: 0;
+            z-index: 15;
+            pointer-events: none;
+            opacity: 0;
+            transition: opacity 1.5s;
+            background: radial-gradient(ellipse at 50% 50%, rgba(200, 150, 60, 0.15) 0%, transparent 60%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .assemble-text {
+            text-align: center;
+            color: var(--text-bright);
+            font-size: 0.72rem;
+            line-height: 2.2;
+            letter-spacing: 0.06em;
+            max-width: 80vw;
+            text-shadow: 0 0 10px rgba(200, 160, 100, 0.3);
+            animation: assembleFadeIn 3s ease-out forwards;
+        }
+        @keyframes assembleFadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        .door-area {
+            position: absolute;
+            right: 8%;
+            top: 30%;
+            width: 60px;
+            height: 140px;
+            z-index: 3;
+            background: rgba(40, 30, 20, 0.6);
+            border: 2px solid rgba(100, 70, 40, 0.4);
+            border-radius: 4px 4px 0 0;
+            cursor: default;
+            transition: all 0.5s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .jing-figure {
+            position: absolute;
+            right: 5%;
+            top: 28%;
+            width: 50px;
+            height: 130px;
+            z-index: 4;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 1s;
+            background: linear-gradient(180deg, #3a3028 0%, #2a2218 60%);
+            border-radius: 10px 10px 0 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .jing-figure.visible {
+            opacity: 1;
+        }
+        .dialogue-stage {
+            position: fixed;
+            inset: 0;
+            z-index: 20;
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            justify-content: flex-end;
+            padding: 2rem;
+            pointer-events: none;
+            background: rgba(0, 0, 0, 0.4);
+        }
+        .dialogue-stage.active {
+            display: flex;
+            pointer-events: auto;
+        }
+        .dialogue-box {
+            max-width: 620px;
+            width: 88vw;
+            background: rgba(20, 15, 10, 0.95);
+            border: 1px solid rgba(180, 150, 100, 0.5);
+            border-radius: 8px;
+            padding: 1.5rem;
+            margin-bottom: 1rem;
+            color: var(--text-main);
+            font-size: 0.78rem;
+            line-height: 2;
+            letter-spacing: 0.05em;
+            text-align: left;
+            backdrop-filter: blur(4px);
+            box-shadow: 0 0 40px rgba(0, 0, 0, 0.7);
+            max-height: 50vh;
+            overflow-y: auto;
+        }
+        .dialogue-line {
+            margin-bottom: 0.5rem;
+            opacity: 0;
+            animation: lineAppear 0.5s ease-out forwards;
+        }
+        @keyframes lineAppear {
+            from {
+                opacity: 0;
+                transform: translateY(6px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        .dialogue-line.jing {
+            color: #c9b090;
+            font-style: italic;
+            padding-left: 1em;
+            border-left: 2px solid rgba(200, 160, 100, 0.3);
+        }
+        .dialogue-line.action {
+            color: #9a8b6e;
+            font-style: italic;
+            text-align: center;
+            font-size: 0.65rem;
+            opacity: 0.6;
+        }
+        .choices-area {
+            display: flex;
+            flex-direction: column;
+            gap: 0.6rem;
+            max-width: 620px;
+            width: 88vw;
+            margin-bottom: 1.5rem;
+        }
+        .choice-btn {
+            font-family: var(--font-serif);
+            font-size: 0.72rem;
+            letter-spacing: 0.05em;
+            color: var(--text-main);
+            background: rgba(25, 18, 10, 0.8);
+            border: 1px solid rgba(180, 140, 100, 0.4);
+            padding: 10px 16px;
+            cursor: pointer;
+            border-radius: 4px;
+            text-align: left;
+            transition: all 0.4s;
+            backdrop-filter: blur(2px);
+            line-height: 1.6;
+        }
+        .choice-btn:hover {
+            border-color: rgba(210, 170, 110, 0.7);
+            color: #d4b87a;
+            box-shadow: 0 0 16px rgba(180, 140, 80, 0.2);
+        }
+        .choice-btn.hidden-choice {
+            border-color: rgba(180, 120, 60, 0.5);
+            box-shadow: 0 0 10px rgba(200, 140, 50, 0.15);
+        }
+        .choice-btn.hidden-choice::after {
+            content: '';
+            position: absolute;
+            inset: -2px;
+            border-radius: 6px;
+            border: 1px solid rgba(200, 140, 50, 0.3);
+            pointer-events: none;
+            animation: hiddenGlow 2s ease-in-out infinite;
+        }
+        @keyframes hiddenGlow {
+            0%,
+            100% {
+                border-color: rgba(200, 140, 50, 0.2);
+            }
+            50% {
+                border-color: rgba(220, 160, 60, 0.5);
+            }
+        }
+        .continue-btn {
+            font-family: var(--font-serif);
+            font-size: 0.7rem;
+            letter-spacing: 0.1em;
+            color: #8a7a5e;
+            background: transparent;
+            border: 1px solid rgba(120, 100, 70, 0.4);
+            padding: 8px 20px;
+            cursor: pointer;
+            border-radius: 4px;
+            transition: all 0.3s;
+            align-self: center;
+        }
+        .continue-btn:hover {
+            border-color: rgba(180, 150, 110, 0.6);
+            color: #c4a060;
+            box-shadow: 0 0 10px rgba(180, 140, 80, 0.2);
+        }
+        @media (max-width: 600px) {
+            .interactive-item {
+                width: 60px;
+                height: 80px;
+                gap: 0.3rem;
+            }
+            .interactive-item .item-icon {
+                width: 48px;
+                height: 48px;
+                font-size: 1.2rem;
+            }
+            .monologue-popup {
+                font-size: 0.65rem;
+                padding: 1rem;
+            }
+            .dialogue-box {
+                font-size: 0.65rem;
+                padding: 1rem;
+            }
+            .choice-btn {
+                font-size: 0.6rem;
+                padding: 8px 12px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="scene" id="scene">
+        <div class="room-layer" id="roomLayer">
+            <div class="interactive-item" data-item="diary" id="itemDiary"><div class="item-icon">📖</div><span class="item-label">日记本</span></div>
+            <div class="interactive-item" data-item="coin" id="itemCoin"><div class="item-icon">🪙</div><span class="item-label">铜钱</span></div>
+            <div class="interactive-item" data-item="bottle" id="itemBottle"><div class="item-icon">⚗</div><span class="item-label">琉璃瓶</span></div>
+            <div class="interactive-item" data-item="prints" id="itemPrints"><div class="item-icon">🖐</div><span class="item-label">朱砂双印</span></div>
+        </div>
+        <div class="door-area" id="doorArea">门</div>
+        <div class="jing-figure" id="jingFigure">景</div>
+        <div class="monologue-popup" id="monologuePopup"><div id="monologueContent"></div><div class="close-hint" id="monologueClose">— 点击此处继续探索 —</div></div>
+        <div class="assemble-overlay" id="assembleOverlay"><div class="assemble-text" id="assembleText"></div></div>
+        <div class="dialogue-stage" id="dialogueStage"><div class="dialogue-box" id="dialogueBox"></div><div class="choices-area" id="choicesArea"></div></div>
+    </div>
+    <script>
+        (function() {
+            const roomLayer = document.getElementById('roomLayer');
+            const monologuePopup = document.getElementById('monologuePopup');
+            const monologueContent = document.getElementById('monologueContent');
+            const monologueClose = document.getElementById('monologueClose');
+            const assembleOverlay = document.getElementById('assembleOverlay');
+            const assembleText = document.getElementById('assembleText');
+            const doorArea = document.getElementById('doorArea');
+            const jingFigure = document.getElementById('jingFigure');
+            const dialogueStage = document.getElementById('dialogueStage');
+            const dialogueBox = document.getElementById('dialogueBox');
+            const choicesArea = document.getElementById('choicesArea');
+            const allItems = document.querySelectorAll('.interactive-item');
+            let activatedItems = new Set();
+            let dialogueNode = 0;
+            let playerChoice = null;
+            let isTransitioning = false;
+            let dialogueLock = false;
+            let audioCtx = null;
+
+            function getCtx() { if (!audioCtx) audioCtx = new(window.AudioContext || window.webkitAudioContext)(); if (audioCtx.state === 'suspended') audioCtx.resume(); return audioCtx; }
+
+            function playSound(t) { try { const c = getCtx(),
+                    n = c.currentTime,
+                    o = c.createOscillator(),
+                    g = c.createGain(); if (t === 'click') { o.type = 'sine';
+                    o.frequency.setValueAtTime(180, n);
+                    o.frequency.exponentialRampToValueAtTime(30, n + 0.08);
+                    g.gain.setValueAtTime(0.12, n);
+                    g.gain.exponentialRampToValueAtTime(0.001, n + 0.12) } else if (t === 'heartbeat') { o.type = 'sine';
+                    o.frequency.setValueAtTime(40, n);
+                    o.frequency.exponentialRampToValueAtTime(15, n + 0.45);
+                    g.gain.setValueAtTime(0.001, n);
+                    g.gain.setValueAtTime(0.3, n + 0.03);
+                    g.gain.exponentialRampToValueAtTime(0.001, n + 0.55) } else if (t === 'door') { o.type = 'triangle';
+                    o.frequency.setValueAtTime(300, n);
+                    o.frequency.exponentialRampToValueAtTime(80, n + 0.15);
+                    g.gain.setValueAtTime(0.2, n);
+                    g.gain.exponentialRampToValueAtTime(0.001, n + 0.2) } else if (t === 'assemble') { o.type = 'sine';
+                    o.frequency.setValueAtTime(500, n);
+                    o.frequency.exponentialRampToValueAtTime(200, n + 0.6);
+                    g.gain.setValueAtTime(0.08, n);
+                    g.gain.exponentialRampToValueAtTime(0.001, n + 0.65) } o.connect(g);
+                g.connect(c.destination);
+                o.start(n);
+                o.stop(n + 0.7) } catch (e) {} }
+            const monologues = { diary: '赵冬生。1932年1月。校场。他说"是你"。他在死的那一秒认出了景铭。不是因为凤眼，不是因为嘴角的弧度。是因为虎口上的牙印——那天在松花江边，景铭教他写名字，手把手地，虎口擦过他眼前。他记住了。不是在这一世记住的，是在更早、更早的时候，早到他这辈子还没学会写自己的名字。那个记忆不在脑子里，在手上。', coin: '这枚铜钱是景泽给他的。冬至。他说"保平安"。从来没有保过。但景铭戴着它过了一百多年。从广府到吉林，从吉林到陇东，从陇东到香港，从香港到洛城。铜钱裂开的那一年——是1932。赵冬生死的那一年。也是景铭第二次沉入地底的那一年。铜钱替他裂了一次。他没裂。他还在。', bottle: '药丸。怪鱼。海底。景泽把药丸塞进他嘴里，用嘴唇封住他的嘴。不是吻。是封口。只封了一瞬——然后说了三句话。"吃下去，活下去。""替二哥好好活。""莫要再恨我了。"他把永生给了他。把死亡留给自己。这个瓶子永远是空的。因为药丸化在景铭的血里，再也取不出来。不是诅咒——是景泽用自己的命签了字，没有留副本。', prints: '这不是他自己咬的。是月夜。他把我拽倒在床上。他咬了我。我咬回去了。两枚牙印——我的在景铭手上，景铭的在我手上。不对——景泽的在我手上。我不是林煦。我是林煦。但我也是景泽。不是记忆的延续，是魂魄的轮转。他找的不是替身。他找的就是我。赵冬生是我。陈满仓是我。姚乐怡是我。他每一次找到的都是我。只是我自己不知道。' };
+            allItems.forEach(item => { item.addEventListener('click', () => { if (isTransitioning) return; const t = item.dataset.item; if (activatedItems.has(t)) return;
+                    playSound('click');
+                    activatedItems.add(t);
+                    item.classList.add('activated');
+                    showMonologue(monologues[t]); if (activatedItems.size >= 4) { isTransitioning = true;
+                        setTimeout(() => triggerAssembly(), 1500) } }) });
+
+            function showMonologue(t) { monologueContent.textContent = t;
+                monologuePopup.classList.add('show') }
+            monologueClose.addEventListener('click', () => { monologuePopup.classList.remove('show');
+                playSound('click') });
+            async function triggerAssembly() { roomLayer.classList.add('dimmed');
+                monologuePopup.classList.remove('show');
+                playSound('assemble');
+                assembleOverlay.style.opacity = '1';
+                assembleText.textContent = ''; const fullText = [ '景铭。景家庶子。光绪八年生，在一百多年前，他是你的弟弟。', 
+'他帮你戒掉了大烟。你们在玫瑰丛中接吻，又在月光下做爱。',
+ '那时，你还叫景泽。', '后来，他说带你私奔。去上海，去宁波，景铭纤细而白皙，他说想要穿着旗袍和你做爱。', 
+'你们遇见了珠江口沉船。在你们还都是小孩的时候，你们放生了一条漂亮的鱼。', '而这条鱼游在了快要溺死，却仍拥抱在一起的你们身边。',
+ '一颗血红的珠子，谁吞下去，谁将获得永生。', 
+'而景铭被你选择。他获得了重生，获得了永恒的诅咒。', 
+'后来，你叫赵冬生，你叫陈满仓，你叫姚乐怡。',
+ '而他从海上浮起，从黄土中站立。', 
+'你回忆起了所有瞬间。', 
+'无数个瞬间，无数个痛苦、美好、平静、五颜六色的瞬间。',
+ '最后，你的回忆来到2008年的秋天。',
+ '洛城。银杏树下。他站在原地，而你走向他，送去一片金色的叶子。', 
+'三岁，银杏树下。他说\u201C你叫什么名字\u201D。', 
+'你说\u201C林煦，双木林，和煦的煦\u201D。', 
+'你的魂魄记得他。' ]; for (const line of fullText) { assembleText.textContent += line + '\n'; await new Promise(r => setTimeout(r,
+                        600)) } await new Promise(r => setTimeout(r, 2000));
+                assembleOverlay.style.opacity = '0';
+                playSound('door');
+                doorArea.style.background = 'rgba(60,40,20,0.8)';
+                doorArea.style.borderColor = 'rgba(200,150,80,0.6)';
+                setTimeout(() => { jingFigure.classList.add('visible');
+                    playSound('heartbeat');
+                    setTimeout(() => { startDialogue();
+                        isTransitioning = false }, 1200) }, 800) }
+
+            function startDialogue() { dialogueNode = 1;
+                dialogueStage.classList.add('active');
+                roomLayer.style.display = 'none';
+                renderDialogueNode() }
+
+            function renderDialogueNode() { dialogueBox.innerHTML = '';
+                choicesArea.innerHTML = '';
+                dialogueLock = false; if (dialogueNode === 1) renderNode1(); else if (dialogueNode === 2) renderNode2(); else if (dialogueNode ===
+                    3) renderNode3(); else if (dialogueNode === 'response') renderResponse(); else if (dialogueNode ===
+                    'transition') renderTransition() }
+
+            function addLine(t, c = 'jing', d = 0) { const p = document.createElement('p');
+                p.classList.add('dialogue-line', c);
+                p.textContent = t;
+                p.style.animationDelay = d + 's';
+                dialogueBox.appendChild(p);
+                dialogueBox.scrollTop = dialogueBox.scrollHeight }
+
+            function bindChoiceButtons() { document.querySelectorAll('.choice-btn').forEach(b => { b.addEventListener('click', () => { if (
+                            dialogueLock || isTransitioning) return;
+                        dialogueLock = true;
+                        playSound('click');
+                        playerChoice = b.dataset.choice; if (dialogueNode === 1) { dialogueNode = 2;
+                            renderDialogueNode() } else if (dialogueNode === 2) { dialogueNode = 3;
+                            renderDialogueNode() } else if (dialogueNode === 3) { dialogueNode = 'response';
+                            renderDialogueNode() } }) }) }
+
+            function renderNode1() { addLine('\u201C你拼完了。现在你知道我是谁，你是谁，我们从哪里开始。所以我不说从前了。我说现在。\u201D', 'jing');
+                setTimeout(() => { choicesArea.innerHTML =
+                        '<button class="choice-btn" data-choice="A1">\u201C你一直站在门外？\u201D</button><button class="choice-btn" data-choice="B1">\u201C我该怎么面对你——我知道那些事。你做的事。\u201D</button><button class="choice-btn" data-choice="C1">（沉默地看着他）</button>';
+                        bindChoiceButtons() }, 500) }
+
+            function renderNode2() { addLine('\u201C林煦。你在拼拼图的时候想通了一件事——这一世，是你先走向我的。\u201D', 'jing');
+                addLine('\u201C所以我不打算再等了。不想再藏。不想再做你最好的朋友、可靠的邻居、跟在你后面帮你收拾烂摊子的学弟。那些身份我用了十几年，今天全部作废。现在我告诉你——我为什么在这里。\u201D', 'jing',
+                    0.3);
+                setTimeout(() => { choicesArea.innerHTML =
+                        '<button class="choice-btn" data-choice="A2">\u201C你说。\u201D</button><button class="choice-btn" data-choice="B2">\u201C我知道为什么。你在找他的延续——\u201D</button><button class="choice-btn" data-choice="C2">\u201C我不想听。你每一次都是这样说——\u201D</button>';
+                        bindChoiceButtons() }, 800) }
+
+            function renderNode3() { addLine('\u201C你听到这三个字就会想起姚乐怡。可那条路不是你的。她不爱我。赵冬生爱过我吗？陈满仓爱过我吗？我收到过他的爱。只是每一世都在最后还是失去了。今天，我不再绕。\u201D',
+                    'jing');
+                addLine('\u201C林煦。你这一世，必须爱上我。不是朋友，不是弟弟，不是学长——是爱我，和我在一起，从这一秒开始。\u201D', 'jing', 0.3);
+                addLine('\u201C你生来就是为了接受我的爱。你过去所有的幸运——那些坏掉的灯泡突然亮了，校门口堵你的混混突然跑了——不是运气。是我。\u201D', 'jing', 0.6);
+                addLine('\u201C不要去想下一世。我不要下一世。够了。这一世我要你活着。活着站在我身边。\u201D', 'jing', 0.9);
+                addLine('\u201C现在。回答我。\u201D', 'jing', 1.2);
+                setTimeout(() => { let h =
+                        '<button class="choice-btn" data-choice="A">\u201C如果我拒绝呢？你现在会对我做什么？\u201D</button><button class="choice-btn" data-choice="B">\u201C\u2026\u2026好。我不走了。\u201D</button><button class="choice-btn" data-choice="C">\u201C我需要时间。你给我一点时间。\u201D</button><button class="choice-btn" data-choice="D">\u201C景铭，你能不能\u2026\u2026坐下？我们像以前那样说话？\u201D</button>';
+                    let s = false; if (window.gameAPI && window.gameAPI.getState) { const st = window.gameAPI.getState(); if (st.memoryFragments && st.memoryFragments >=
+                            1) s = true } else { s = true } if (s) { h +=
+                            '<button class="choice-btn hidden-choice" data-choice="E">（走向他，伸出右手，虎口朝上）\u201C你看看我的手。\u201D</button>' }
+                    choicesArea.innerHTML = h;
+                    bindChoiceButtons() }, 2000) }
+
+            function renderResponse() { dialogueBox.innerHTML = '';
+                choicesArea.innerHTML = ''; const r = { 'A': [{ text: '\u201C你问我会对你做什么。我可以告诉你——什么都不做。我不会碰你的头发，不会碰你的手，不会碰你。\u201D', cls: 'jing',
+                        d: 0 }, { text: '\u201C我会走。明天就退学，搬走，从这个城市消失。你这辈子不会再见到我。\u201D', cls: 'jing',
+                        d: 0.3 }, { text: '\u201C然后你活你的——上大学，找工作，谈恋爱，结婚，慢慢变老。你会过得很好。\u201D', cls: 'jing',
+                        d: 0.6 }, { text: '\u201C等到你死了——你是会死的。你没有永生。我不会再醒来。那条鱼欠我的最后一次复活，我不用了。你不留我，我就不留我自己。\u201D',
+                        cls: 'jing', d: 0.9 }, { text: '他退后半步，给林煦让出一条通往门口的路。不是威胁——是真的在等他选择。', cls: 'action',
+                    d: 1.2 }], 'B': [{ text: '\u201C\u2026\u2026你再说一遍。\u201D', cls: 'jing', d: 0 }, { text: '\u201C你说了两次\u201C好\u201D。第一遍，我不信。第二遍——我信了。你是第一个——在我还活着的时候，在我面前，说\u201C好\u201D的。\u201D',
+                        cls: 'jing', d: 0.4 }, { text: '\u201C我不会让你后悔。不会让你有后悔的机会。从明天起——不，从现在起，你每一个早上醒来都会有一碗热粥，每一场雨都有伞。\u201D',
+                        cls: 'jing', d: 0.8 }, { text: '\u201C我都知道。我替你记了十八年。十八年不够。我还要记下一个十八年，再一个——直到你的头发白了。\u201D',
+                        cls: 'jing', d: 1.2 }], 'C': [{ text: '\u201C时间。我等了一百三十二年。你说需要时间——我可以给你。不是三年，不是一年，不是一个月。我给你一个晚上。天亮之前，你想清楚。\u201D',
+                        cls: 'jing', d: 0 }, { text: '\u201C这段时间里我不会走。我就坐在你门口。你可以继续恨我，也可以慢慢靠近。\u201D', cls: 'jing',
+                        d: 0.4 }, { text: '\u201C天亮之后你再回答我。答案只有一个字——\u201C好\u201D。因为如果你说别的，我就走。\u201D', cls: 'jing',
+                        d: 0.8 }, { text: '他转身，朝门口走去。但他在门槛上停了一下，没有回头。', cls: 'action', d: 1.2 }], 'D': [{ text: '\u201C像以前那样？你是说——你饿了就来找我，我给你做饭。你忘了带伞就打电话，我穿过半个城市给你送。\u201D',
+                        cls: 'jing', d: 0 }, { text: '\u201C我告诉你——我做不到了。不是因为我不想，是因为我装了太久，现在装不下去了。\u201D', cls: 'jing',
+                        d: 0.4 }, { text: '\u201C所以——我不能坐下。我坐下了，就会变回小景哥。小景哥会忍。小景哥会等。但我等够了。\u201D', cls: 'jing',
+                        d: 0.8 }, { text: '他的手微微抬起——像是想去拉林煦的手，但在触碰到之前停住了。', cls: 'action', d: 1.2 }], 'E': [{ text: '\u201C是。你的右手上，也有我的牙印了。不是景泽的。是我的——是这一世，我在某一次拉着你过马路的时候，太用力了，虎口擦过虎口。\u201D',
+                        cls: 'jing', d: 0 }, { text: '\u201C从那以后，我开始等你的手上浮出牙印。我以为要等到下一世。但你这一世——它已经开始了。\u201D',
+                        cls: 'jing', d: 0.4 }, { text: '\u201C所以你不是在回答我。你是在说：我知道。我一直知道。从我三岁把叶子递给你的时候。现在你给我了名字。\u201D',
+                        cls: 'jing', d: 0.8 }, { text: '\u201C好。\u201D', cls: 'jing', d: 1.2 }, { text: '他把手慢慢翻转，手指穿过林煦的指缝，扣住。两枚牙印正好在接缝处，像锁的两半终于合上了。',
+                        cls: 'action', d: 1.5 }] }; const lines = r[playerChoice] || r['A'];
+                lines.forEach(l => addLine(l.text, l.cls, l.d));
+                setTimeout(() => { const b = document.createElement('button');
+                    b.classList.add('continue-btn');
+                    b.textContent = '\u2014 继续 \u2014';
+                    b.addEventListener('click', () => { if (isTransitioning) return;
+                        isTransitioning = true;
+                        playSound('click');
+                        dialogueNode = 'transition';
+                        renderDialogueNode() });
+                    choicesArea.appendChild(b) }, 2500) }
+
+            function renderTransition() { dialogueBox.innerHTML = '';
+                choicesArea.innerHTML = '';
+                addLine('他说完这句话之后，天还没亮。但窗外的银杏树已经开始落叶——不是秋天，是有人在用一整个轮回换一次正确的季节。错误的时间，正确的爱。他等到了。', 'action', 0);
+                setTimeout(() => { if (window.gameAPI && typeof window.gameAPI.switchToScene === 'function') { if (window.gameAPI
+                            .updateState) { window.gameAPI.updateState({ response: playerChoice || 'A' }) }
+                        window.gameAPI.switchToScene('scene-8') } else { window.location.href =
+                        'ending.html?ending=' + mapChoiceToEnding(playerChoice) } }, 3000) }
+
+            function mapChoiceToEnding(c) { if (c === 'E') return 'A'; if (c === 'A' || c === 'C') return 'B'; if (c === 'B')
+                    return 'D'; return 'B' }
+
+            function init() { activatedItems.clear();
+                allItems.forEach(i => i.classList.remove('activated'));
+                monologuePopup.classList.remove('show');
+                assembleOverlay.style.opacity = '0';
+                assembleText.textContent = '';
+                dialogueStage.classList.remove('active');
+                dialogueBox.innerHTML = '';
+                choicesArea.innerHTML = '';
+                roomLayer.classList.remove('dimmed');
+                roomLayer.style.display = 'flex';
+                jingFigure.classList.remove('visible');
+                doorArea.style.background = 'rgba(40,30,20,0.6)';
+                doorArea.style.borderColor = 'rgba(100,70,40,0.4)';
+                dialogueNode = 0;
+                playerChoice = null;
+                isTransitioning = false;
+                dialogueLock = false;
+                playSound('heartbeat') }
+            init();
+            window.scene7API = { init, reset: init };
+        })();
+    </script>
+</body>
+</html>

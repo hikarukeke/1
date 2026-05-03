@@ -1,0 +1,1668 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>铜钱与牙印 · 第一章 · 现世·日常的裂痕</title>
+    <style>
+        :root {
+            --bg-body: #1a1815;
+            --bg-warm: #1e1b16;
+            --bg-panel: #1f1c17;
+            --text-main: #c4a97d;
+            --text-dim: #9a8b6e;
+            --text-pale: #b8a080;
+            --accent-blood: #8b0000;
+            --accent-goldred: #d4451e;
+            --accent-gold: #c9a040;
+            --sepia-amount: 10%;
+            --body-brightness: 100%;
+            --phone-bg: #f5f0e6;
+            --bubble-sent: #d4c9a8;
+            --bubble-received: #f5efe2;
+            --bubble-jing: #e8f0f5;
+            --message-text: #2a2520;
+            --font-serif: 'Noto Serif SC', 'STSong', 'SimSun', 'KaiTi', '华文楷体', 'Georgia', 'Times New Roman', serif;
+            --font-mobile: 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans SC', sans-serif;
+            --transition-speed: 0.5s;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        html,
+        body {
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            background: var(--bg-body);
+            font-family: var(--font-serif);
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+            user-select: none;
+            -webkit-user-select: none;
+            -webkit-tap-highlight-color: transparent;
+            filter: brightness(var(--body-brightness));
+            transition: filter 1s ease;
+        }
+
+        /* 全局覆盖层 */
+        .global-overlay {
+            position: fixed;
+            inset: 0;
+            z-index: 100;
+            pointer-events: none;
+            opacity: 0;
+            background: #000;
+            transition: opacity var(--transition-speed) cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .global-overlay.active {
+            opacity: 1;
+        }
+
+        /* 阶段容器基础 */
+        .stage-container {
+            position: fixed;
+            inset: 0;
+            z-index: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.55s cubic-bezier(0.4, 0, 0.2, 1);
+            flex-direction: column;
+            padding: 2rem;
+        }
+        .stage-container.active {
+            opacity: 1;
+            pointer-events: auto;
+            z-index: 2;
+        }
+        .stage-container.fading-out {
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.4s ease;
+        }
+
+        /* ============ 阶段1：独白 ============ */
+        #stage1 .monologue-wrapper {
+            width: 70%;
+            max-width: 620px;
+            min-height: 320px;
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 1.5rem;
+        }
+        #stage1 .monologue-text-area {
+            color: var(--text-main);
+            font-size: 1.08rem;
+            line-height: 2.2;
+            letter-spacing: 0.06em;
+            text-align: left;
+            text-shadow: 0 0 8px rgba(180, 150, 100, 0.18), 0 1px 3px rgba(0, 0, 0, 0.5);
+            min-height: 180px;
+            width: 100%;
+            transition: opacity 0.6s;
+        }
+        #stage1 .monologue-text-area.fade-out {
+            opacity: 0;
+        }
+        #stage1 .monologue-text-area .cursor-blink {
+            display: inline-block;
+            width: 2px;
+            height: 1.1em;
+            background: var(--accent-goldred);
+            margin-left: 2px;
+            vertical-align: text-bottom;
+            animation: cursorBlink 0.7s step-end infinite;
+        }
+        @keyframes cursorBlink {
+            0%,
+            100% {
+                opacity: 1;
+            }
+            50% {
+                opacity: 0;
+            }
+        }
+        #stage1 .monologue-paragraph-indicator {
+            color: var(--text-dim);
+            font-size: 0.7rem;
+            letter-spacing: 0.2em;
+            opacity: 0.55;
+            text-align: center;
+        }
+        #stage1 .continue-btn {
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.7s;
+            font-family: var(--font-serif);
+            font-size: 0.9rem;
+            letter-spacing: 0.1em;
+            color: var(--text-main);
+            background: transparent;
+            border: 1px solid rgba(180, 150, 100, 0.4);
+            padding: 0.6rem 1.8rem;
+            cursor: pointer;
+            border-radius: 2px;
+            text-shadow: 0 0 6px rgba(180, 150, 100, 0.25);
+            transition: all 0.5s;
+        }
+        #stage1 .continue-btn.visible {
+            opacity: 1;
+            pointer-events: auto;
+        }
+        #stage1 .continue-btn:hover {
+            border-color: rgba(210, 170, 110, 0.7);
+            color: #d4b87a;
+            box-shadow: 0 0 16px rgba(180, 140, 80, 0.2);
+        }
+
+        /* ============ 阶段2：时间轴 ============ */
+        #stage2 .timeline-wrapper {
+            width: 85%;
+            max-width: 900px;
+            position: relative;
+        }
+        #stage2 .timeline-label {
+            text-align: center;
+            color: var(--text-dim);
+            font-size: 0.7rem;
+            letter-spacing: 0.2em;
+            margin-bottom: 0.8rem;
+            opacity: 0.6;
+        }
+        #stage2 .timeline-viewport {
+            overflow-x: auto;
+            overflow-y: hidden;
+            white-space: nowrap;
+            cursor: grab;
+            scroll-behavior: smooth;
+            padding: 1rem 0;
+            -webkit-overflow-scrolling: touch;
+            scrollbar-width: thin;
+            scrollbar-color: rgba(180, 150, 100, 0.3) transparent;
+            border-top: 1px solid rgba(180, 150, 100, 0.15);
+            border-bottom: 1px solid rgba(180, 150, 100, 0.15);
+            position: relative;
+        }
+        #stage2 .timeline-viewport::-webkit-scrollbar {
+            height: 5px;
+        }
+        #stage2 .timeline-viewport::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        #stage2 .timeline-viewport::-webkit-scrollbar-thumb {
+            background: rgba(180, 150, 100, 0.3);
+            border-radius: 3px;
+        }
+        #stage2 .timeline-track {
+            display: inline-flex;
+            gap: 1.5rem;
+            padding: 0 2rem;
+            align-items: flex-start;
+        }
+        #stage2 .photo-card {
+            display: inline-block;
+            width: 200px;
+            flex-shrink: 0;
+            cursor: pointer;
+            transition: transform 0.4s ease;
+            position: relative;
+        }
+        #stage2 .photo-card:hover {
+            transform: translateY(-6px);
+        }
+        #stage2 .photo-frame {
+            width: 200px;
+            height: 260px;
+            border: 3px solid rgba(180, 150, 100, 0.35);
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.5), inset 0 0 4px rgba(180, 150, 100, 0.1);
+            position: relative;
+            overflow: hidden;
+            background: #1a1712;
+            filter: sepia(var(--sepia-amount));
+            transition: filter 0.8s ease, border-color 0.8s ease, box-shadow 0.8s ease;
+            border-radius: 3px;
+        }
+        #stage2 .photo-card.card-7 .photo-frame.sepia-flash {
+            filter: sepia(75%);
+            border-color: rgba(180, 140, 80, 0.7);
+            box-shadow: 0 4px 30px rgba(160, 120, 50, 0.4), inset 0 0 8px rgba(180, 150, 100, 0.2);
+        }
+        #stage2 .photo-inner {
+            width: 100%;
+            height: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2rem;
+            color: rgba(200, 180, 150, 0.5);
+            position: relative;
+            text-align: center;
+            padding: 1rem;
+            letter-spacing: 0.06em;
+        }
+        #stage2 .photo-face-hotspot {
+            position: absolute;
+            width: 38%;
+            height: 30%;
+            top: 28%;
+            left: 28%;
+            cursor: default;
+            z-index: 3;
+            border-radius: 35%;
+        }
+        #stage2 .photo-label {
+            text-align: center;
+            color: var(--text-main);
+            font-size: 0.75rem;
+            letter-spacing: 0.06em;
+            margin-top: 0.5rem;
+            font-weight: 500;
+        }
+        #stage2 .photo-caption {
+            text-align: center;
+            color: var(--text-dim);
+            font-size: 0.65rem;
+            letter-spacing: 0.04em;
+            margin-top: 0.3rem;
+            line-height: 1.5;
+            white-space: normal;
+            max-width: 200px;
+        }
+        #stage2 .photo-hidden-text {
+            position: absolute;
+            bottom: -28px;
+            left: 0;
+            width: 100%;
+            text-align: center;
+            color: rgba(180, 150, 120, 0.5);
+            font-size: 0.58rem;
+            letter-spacing: 0.05em;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.6s;
+            font-style: italic;
+        }
+        #stage2 .photo-hidden-text.visible {
+            opacity: 1;
+            transition: opacity 0.3s;
+        }
+        #stage2 .timeline-scroll-hint {
+            text-align: center;
+            color: var(--text-dim);
+            font-size: 0.62rem;
+            letter-spacing: 0.1em;
+            opacity: 0.4;
+            margin-top: 0.5rem;
+            animation: hintPulse 3s ease-in-out infinite;
+        }
+        @keyframes hintPulse {
+            0%,
+            100% {
+                opacity: 0.3;
+            }
+            50% {
+                opacity: 0.6;
+            }
+        }
+        #stage2 .continue-btn {
+            margin-top: 1.2rem;
+            font-family: var(--font-serif);
+            font-size: 0.9rem;
+            letter-spacing: 0.1em;
+            color: var(--text-main);
+            background: transparent;
+            border: 1px solid rgba(180, 150, 100, 0.4);
+            padding: 0.6rem 1.8rem;
+            cursor: pointer;
+            border-radius: 2px;
+            text-shadow: 0 0 6px rgba(180, 150, 100, 0.25);
+            transition: all 0.5s;
+            opacity: 0.85;
+        }
+        #stage2 .continue-btn:hover {
+            border-color: rgba(210, 170, 110, 0.7);
+            color: #d4b87a;
+            box-shadow: 0 0 16px rgba(180, 140, 80, 0.2);
+        }
+
+        /* ============ 阶段3&4：手机聊天 ============ */
+        #stage3 .phone-outer,
+        #stage4 .phone-outer {
+            width: 380px;
+            max-width: 88vw;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 0.6rem;
+        }
+        .phone-frame-sim {
+            width: 100%;
+            max-height: 72vh;
+            background: #1c1a16;
+            border-radius: 22px;
+            border: 2.5px solid #3a352a;
+            box-shadow: 0 0 30px rgba(0, 0, 0, 0.6), 0 0 80px rgba(140, 110, 60, 0.08);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+        .phone-status-row {
+            background: #1c1a16;
+            padding: 8px 14px 5px;
+            display: flex;
+            justify-content: space-between;
+            color: #c4a97d;
+            font-family: var(--font-mobile);
+            font-size: 0.65rem;
+            letter-spacing: 0.04em;
+            flex-shrink: 0;
+            border-bottom: 1px solid rgba(180, 150, 100, 0.12);
+        }
+        .phone-chat-header {
+            background: #252018;
+            padding: 10px 14px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            border-bottom: 1px solid rgba(180, 150, 100, 0.15);
+            flex-shrink: 0;
+        }
+        .phone-chat-header .chat-avatar-small {
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            flex-shrink: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.7rem;
+            font-weight: bold;
+            color: #fff;
+            letter-spacing: 0.04em;
+        }
+        .phone-chat-header .chat-avatar-small.av-zhang {
+            background: linear-gradient(135deg, #5a7a9a, #3a5a7a);
+        }
+        .phone-chat-header .chat-avatar-small.av-jing {
+            background: radial-gradient(ellipse at 40% 35%, #d4a550 0%, #b8863c 45%, #7a5020 80%);
+            border: 1.5px solid #6b4020;
+        }
+        .phone-chat-header .chat-name-label {
+            color: #c4a97d;
+            font-family: var(--font-mobile);
+            font-size: 0.8rem;
+            letter-spacing: 0.05em;
+            font-weight: 500;
+        }
+        .phone-chat-body {
+            flex: 1;
+            background: var(--phone-bg);
+            overflow-y: auto;
+            padding: 12px;
+            display: flex;
+            flex-direction: column;
+            gap: 7px;
+            min-height: 300px;
+            max-height: 48vh;
+            transition: background-color 0.4s ease;
+            -webkit-overflow-scrolling: touch;
+        }
+        .phone-chat-body.flash-subtle {
+            animation: bgMicroFlash 0.55s ease-out;
+        }
+        @keyframes bgMicroFlash {
+            0% {
+                background-color: #f5f0e6;
+            }
+            30% {
+                background-color: #faf6ed;
+            }
+            55% {
+                background-color: #f3ede0;
+            }
+            100% {
+                background-color: #f5f0e6;
+            }
+        }
+        .msg-bubble {
+            max-width: 72%;
+            padding: 9px 13px;
+            border-radius: 16px;
+            font-family: var(--font-mobile);
+            font-size: 0.78rem;
+            line-height: 1.5;
+            letter-spacing: 0.03em;
+            word-break: break-word;
+            animation: msgPopIn 0.35s ease-out;
+            position: relative;
+        }
+        @keyframes msgPopIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        .msg-bubble.sent {
+            align-self: flex-end;
+            background: var(--bubble-sent);
+            color: var(--message-text);
+            border-bottom-right-radius: 4px;
+            margin-left: 20%;
+        }
+        .msg-bubble.received {
+            align-self: flex-start;
+            background: var(--bubble-received);
+            color: var(--message-text);
+            border-bottom-left-radius: 4px;
+            border: 1px solid rgba(180, 160, 130, 0.2);
+            margin-right: 20%;
+        }
+        .msg-bubble.received.from-jing {
+            background: #e8f0f5;
+            border: 1px solid rgba(180, 160, 140, 0.22);
+            box-shadow: 0 1px 3px rgba(212, 69, 30, 0.06);
+        }
+        .msg-bubble.blood-pulse {
+            animation: bloodPulseMsg 1.5s ease-in-out;
+        }
+        @keyframes bloodPulseMsg {
+            0%,
+            100% {
+                color: #2a2520;
+            }
+            18% {
+                color: #8b0000;
+                text-shadow: 0 0 6px rgba(139, 0, 0, 0.5);
+            }
+            40% {
+                color: #a01010;
+                text-shadow: 0 0 10px rgba(160, 10, 10, 0.4);
+            }
+            65% {
+                color: #6a0000;
+            }
+            100% {
+                color: #2a2520;
+            }
+        }
+        .msg-time-stamp {
+            text-align: center;
+            font-family: var(--font-mobile);
+            font-size: 0.58rem;
+            color: #a09888;
+            letter-spacing: 0.05em;
+            margin: 4px 0;
+        }
+        .link-card-inline {
+            align-self: flex-start;
+            background: #e8e0ce;
+            border: 1.5px solid rgba(180, 150, 100, 0.5);
+            border-radius: 12px;
+            padding: 10px 14px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            max-width: 78%;
+            margin-right: 20%;
+            animation: msgPopIn 0.4s ease-out;
+            transition: all 0.3s;
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.05);
+        }
+        .link-card-inline:hover {
+            border-color: rgba(200, 160, 100, 0.7);
+            box-shadow: 0 4px 14px rgba(140, 110, 60, 0.18);
+            transform: translateY(-1px);
+        }
+        .link-card-inline.card-flash {
+            animation: cardColorFlash 0.35s ease-out;
+        }
+        @keyframes cardColorFlash {
+            0% {
+                background: #e8e0ce;
+            }
+            35% {
+                background: #f0d8d0;
+                border-color: rgba(180, 60, 40, 0.6);
+            }
+            70% {
+                background: #e5d5c8;
+            }
+            100% {
+                background: #e8e0ce;
+                border-color: rgba(180, 150, 100, 0.5);
+            }
+        }
+        .link-card-icon-sm {
+            width: 30px;
+            height: 30px;
+            border-radius: 6px;
+            background: linear-gradient(135deg, #c4a060, #9a7030);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #fff;
+            font-size: 0.75rem;
+            flex-shrink: 0;
+        }
+        .link-card-text-sm {
+            font-family: var(--font-mobile);
+            font-size: 0.72rem;
+            color: #3a3028;
+            letter-spacing: 0.04em;
+            font-weight: 500;
+        }
+        .phone-close-hint {
+            text-align: center;
+            color: var(--text-dim);
+            font-size: 0.62rem;
+            letter-spacing: 0.08em;
+            opacity: 0.5;
+            cursor: pointer;
+            font-family: var(--font-mobile);
+            transition: opacity 0.4s;
+        }
+        .phone-close-hint:hover {
+            opacity: 0.8;
+        }
+
+        /* ============ 阶段5：放学路上 ============ */
+        #stage5 .scene-text-area {
+            width: 60%;
+            max-width: 550px;
+            text-align: center;
+            color: var(--text-main);
+            font-size: 1.02rem;
+            line-height: 2.1;
+            letter-spacing: 0.06em;
+            text-shadow: 0 0 6px rgba(180, 150, 100, 0.15);
+            animation: fadeInUp 0.8s ease-out;
+        }
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(16px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        #stage5 .scene-ambient-icon {
+            font-size: 3rem;
+            opacity: 0.2;
+            margin-bottom: 1rem;
+            animation: floatSlow 5s ease-in-out infinite;
+        }
+        @keyframes floatSlow {
+            0%,
+            100% {
+                transform: translateY(0);
+            }
+            50% {
+                transform: translateY(-8px);
+            }
+        }
+        #stage5 .continue-btn {
+            margin-top: 1.5rem;
+            font-family: var(--font-serif);
+            font-size: 0.9rem;
+            letter-spacing: 0.1em;
+            color: var(--text-main);
+            background: transparent;
+            border: 1px solid rgba(180, 150, 100, 0.4);
+            padding: 0.6rem 1.8rem;
+            cursor: pointer;
+            border-radius: 2px;
+            text-shadow: 0 0 6px rgba(180, 150, 100, 0.25);
+            transition: all 0.5s;
+            animation: fadeInUp 0.8s ease-out 0.6s both;
+        }
+        #stage5 .continue-btn:hover {
+            border-color: rgba(210, 170, 110, 0.7);
+            color: #d4b87a;
+            box-shadow: 0 0 16px rgba(180, 140, 80, 0.2);
+        }
+
+        /* ============ 阶段6：聚焦链接卡片 ============ */
+        #stage6 .focus-card-wrapper {
+            width: 50%;
+            max-width: 420px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 1rem;
+            animation: fadeInUp 0.7s ease-out;
+        }
+        #stage6 .focus-card {
+            width: 100%;
+            background: #e8e0ce;
+            border: 2px solid rgba(180, 150, 100, 0.55);
+            border-radius: 16px;
+            padding: 22px 20px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            box-shadow: 0 0 30px rgba(180, 140, 80, 0.18), 0 8px 24px rgba(0, 0, 0, 0.4);
+            transition: all 0.5s;
+            position: relative;
+        }
+        #stage6 .focus-card:hover {
+            border-color: rgba(210, 170, 100, 0.8);
+            box-shadow: 0 0 50px rgba(200, 150, 70, 0.3), 0 10px 30px rgba(0, 0, 0, 0.5);
+            transform: translateY(-3px);
+        }
+        #stage6 .focus-card:active {
+            transform: scale(0.96);
+            transition: transform 0.15s;
+        }
+        #stage6 .focus-card-icon {
+            width: 48px;
+            height: 48px;
+            border-radius: 10px;
+            background: linear-gradient(135deg, #c4a060, #9a7030);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #fff;
+            font-size: 1.1rem;
+            flex-shrink: 0;
+            box-shadow: 0 3px 10px rgba(140, 100, 40, 0.3);
+        }
+        #stage6 .focus-card-text {
+            font-family: var(--font-serif);
+            font-size: 0.95rem;
+            color: #3a3028;
+            letter-spacing: 0.05em;
+            font-weight: 500;
+        }
+        #stage6 .focus-card-sub {
+            font-family: var(--font-mobile);
+            font-size: 0.68rem;
+            color: #8a7a5e;
+            letter-spacing: 0.03em;
+            margin-top: 3px;
+        }
+        #stage6 .focus-card-arrow {
+            color: #9a8030;
+            font-size: 1.4rem;
+            flex-shrink: 0;
+            margin-left: auto;
+            animation: arrowPulse 1.5s ease-in-out infinite;
+        }
+        @keyframes arrowPulse {
+            0%,
+            100% {
+                transform: translateX(0);
+                opacity: 0.7;
+            }
+            50% {
+                transform: translateX(6px);
+                opacity: 1;
+            }
+        }
+        #stage6 .focus-hint {
+            color: var(--text-dim);
+            font-size: 0.65rem;
+            letter-spacing: 0.1em;
+            opacity: 0.5;
+            text-align: center;
+            animation: hintPulse 3s ease-in-out infinite;
+        }
+
+        /* 通用继续按钮样式 */
+        .btn-continue {
+            font-family: var(--font-serif);
+            font-size: 0.9rem;
+            letter-spacing: 0.1em;
+            color: var(--text-main);
+            background: rgba(20, 17, 12, 0.6);
+            border: 1px solid rgba(180, 150, 100, 0.4);
+            padding: 0.6rem 1.8rem;
+            cursor: pointer;
+            border-radius: 2px;
+            text-shadow: 0 0 6px rgba(180, 150, 100, 0.25);
+            transition: all 0.5s;
+            backdrop-filter: blur(3px);
+            -webkit-backdrop-filter: blur(3px);
+        }
+        .btn-continue:hover {
+            border-color: rgba(210, 170, 110, 0.7);
+            color: #d4b87a;
+            box-shadow: 0 0 20px rgba(180, 140, 80, 0.25);
+            letter-spacing: 0.14em;
+        }
+
+        /* ============ 响应式 ============ */
+        @media (max-width: 768px) {
+            #stage1 .monologue-wrapper {
+                width: 88%;
+                max-width: 90vw;
+            }
+            #stage1 .monologue-text-area {
+                font-size: 0.88rem;
+                line-height: 1.9;
+                letter-spacing: 0.04em;
+            }
+            #stage2 .timeline-wrapper {
+                width: 94%;
+            }
+            #stage2 .photo-card {
+                width: 150px;
+            }
+            #stage2 .photo-frame {
+                width: 150px;
+                height: 200px;
+            }
+            #stage2 .photo-caption {
+                max-width: 150px;
+                font-size: 0.58rem;
+            }
+            #stage2 .photo-label {
+                font-size: 0.68rem;
+            }
+            .phone-frame-sim {
+                max-height: 62vh;
+                border-radius: 16px;
+                border-width: 2px;
+            }
+            .msg-bubble {
+                font-size: 0.7rem;
+                padding: 7px 10px;
+                border-radius: 12px;
+            }
+            #stage5 .scene-text-area {
+                width: 80%;
+                font-size: 0.85rem;
+                line-height: 1.8;
+            }
+            #stage6 .focus-card-wrapper {
+                width: 70%;
+            }
+            #stage6 .focus-card {
+                padding: 16px 14px;
+                border-radius: 12px;
+            }
+            #stage6 .focus-card-text {
+                font-size: 0.8rem;
+            }
+            #stage6 .focus-card-icon {
+                width: 36px;
+                height: 36px;
+                font-size: 0.9rem;
+            }
+        }
+        @media (max-width: 480px) {
+            #stage1 .monologue-wrapper {
+                width: 94%;
+            }
+            #stage1 .monologue-text-area {
+                font-size: 0.75rem;
+                line-height: 1.7;
+                letter-spacing: 0.03em;
+            }
+            #stage2 .photo-card {
+                width: 120px;
+            }
+            #stage2 .photo-frame {
+                width: 120px;
+                height: 160px;
+                border-width: 2px;
+            }
+            #stage2 .photo-caption {
+                max-width: 120px;
+                font-size: 0.52rem;
+            }
+            #stage2 .photo-label {
+                font-size: 0.6rem;
+            }
+            #stage2 .timeline-track {
+                gap: 0.8rem;
+                padding: 0 1rem;
+            }
+            .phone-frame-sim {
+                max-height: 50vh;
+                border-radius: 12px;
+            }
+            .msg-bubble {
+                font-size: 0.65rem;
+                padding: 6px 8px;
+                max-width: 78%;
+            }
+            .link-card-inline {
+                padding: 8px 10px;
+                border-radius: 8px;
+            }
+            .link-card-text-sm {
+                font-size: 0.62rem;
+            }
+            #stage6 .focus-card-wrapper {
+                width: 85%;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- 全局覆盖层 -->
+    <div class="global-overlay" id="globalOverlay"></div>
+
+    <!-- ==================== 阶段1：独白 ==================== -->
+    <div class="stage-container active" id="stage1">
+        <div class="monologue-wrapper">
+            <div class="monologue-text-area" id="monologueText"></div>
+            <div class="monologue-paragraph-indicator" id="paraIndicator"></div>
+            <button class="continue-btn" id="stage1ContinueBtn">继 续</button>
+        </div>
+    </div>
+
+    <!-- ==================== 阶段2：时间轴 ==================== -->
+    <div class="stage-container" id="stage2">
+        <div class="timeline-wrapper">
+            <div class="timeline-label">—— 林煦的记忆相册 ——</div>
+            <div class="timeline-viewport" id="timelineViewport">
+                <div class="timeline-track" id="timelineTrack">
+                    <!-- 照片由JS动态生成 -->
+                </div>
+            </div>
+            <div class="timeline-scroll-hint">← 滑动浏览 →</div>
+            <div style="text-align:center;">
+                <button class="continue-btn" id="stage2ContinueBtn">继 续</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== 阶段3：手机聊天·张浩 ==================== -->
+    <div class="stage-container" id="stage3">
+        <div class="phone-outer">
+            <div class="phone-frame-sim">
+                <div class="phone-status-row"><span>21:14</span><span>📶 🔋</span></div>
+                <div class="phone-chat-header">
+                    <div class="chat-avatar-small av-zhang">张</div>
+                    <span class="chat-name-label">张浩</span>
+                </div>
+                <div class="phone-chat-body" id="chatBodyZhang"></div>
+            </div>
+            <div class="phone-close-hint" id="closeHint3">— 点击此处关闭聊天 —</div>
+        </div>
+    </div>
+
+    <!-- ==================== 阶段4：手机聊天·景铭 ==================== -->
+    <div class="stage-container" id="stage4">
+        <div class="phone-outer">
+            <div class="phone-frame-sim">
+                <div class="phone-status-row"><span>21:28</span><span>📶 🔋</span></div>
+                <div class="phone-chat-header">
+                    <div class="chat-avatar-small av-jing"></div>
+                    <span class="chat-name-label">小景哥</span>
+                </div>
+                <div class="phone-chat-body" id="chatBodyJing"></div>
+            </div>
+            <div class="phone-close-hint" id="closeHint4">— 点击此处关闭聊天 —</div>
+        </div>
+    </div>
+
+    <!-- ==================== 阶段5：放学路上 ==================== -->
+    <div class="stage-container" id="stage5">
+        <div class="scene-ambient-icon">🍂</div>
+        <div class="scene-text-area">
+            <p>放学了。洛城的十月傍晚有风，银杏叶落在人行道上。</p>
+            <p>他照例在校门口等我。隔着人群，我一眼就看见了他——</p>
+            <p>白净、清瘦，站在那里一动不动，像一尊等了很多年的石像。</p>
+            <p>我跑过去。他笑了。</p>
+            <p style="font-style:italic;opacity:0.7;">"走吧，回家。"</p>
+        </div>
+        <button class="continue-btn" id="stage5ContinueBtn">继 续</button>
+    </div>
+
+    <!-- ==================== 阶段6：聚焦链接卡片 ==================== -->
+    <div class="stage-container" id="stage6">
+        <div class="focus-card-wrapper">
+            <div class="focus-card" id="focusCard">
+                <div class="focus-card-icon">📋</div>
+                <div>
+                    <div class="focus-card-text">煦的生日策划问卷</div>
+                    <div class="focus-card-sub">景铭发来的链接 · 点击查看</div>
+                </div>
+                <span class="focus-card-arrow">›</span>
+            </div>
+            <div class="focus-hint">— 点击卡片进入下一章 —</div>
+        </div>
+    </div>
+
+    <script>
+        (function() {
+            // ==================== 全局状态 ====================
+            let currentStage = 1;
+            let sepiaTriggered = false;
+            let heartbeatCount = 0;
+            let isTransitioning = false;
+
+            // ==================== DOM引用 ====================
+            const globalOverlay = document.getElementById('globalOverlay');
+            const allStages = {
+                1: document.getElementById('stage1'),
+                2: document.getElementById('stage2'),
+                3: document.getElementById('stage3'),
+                4: document.getElementById('stage4'),
+                5: document.getElementById('stage5'),
+                6: document.getElementById('stage6'),
+            };
+
+            // 阶段1
+            const monologueText = document.getElementById('monologueText');
+            const paraIndicator = document.getElementById('paraIndicator');
+            const stage1ContinueBtn = document.getElementById('stage1ContinueBtn');
+
+            // 阶段2
+            const timelineTrack = document.getElementById('timelineTrack');
+            const timelineViewport = document.getElementById('timelineViewport');
+            const stage2ContinueBtn = document.getElementById('stage2ContinueBtn');
+
+            // 阶段3
+            const chatBodyZhang = document.getElementById('chatBodyZhang');
+            const closeHint3 = document.getElementById('closeHint3');
+
+            // 阶段4
+            const chatBodyJing = document.getElementById('chatBodyJing');
+            const closeHint4 = document.getElementById('closeHint4');
+
+            // 阶段5
+            const stage5ContinueBtn = document.getElementById('stage5ContinueBtn');
+
+            // 阶段6
+            const focusCard = document.getElementById('focusCard');
+
+            // ==================== 音效系统 (Web Audio API) ====================
+            let audioCtx = null;
+
+            function getAudioCtx() {
+                if (!audioCtx) {
+                    audioCtx = new(window.AudioContext || window.webkitAudioContext)();
+                }
+                if (audioCtx.state === 'suspended') audioCtx.resume();
+                return audioCtx;
+            }
+
+            function playClickSound() {
+                try {
+                    const ctx = getAudioCtx();
+                    const now = ctx.currentTime;
+                    const osc = ctx.createOscillator();
+                    const gain = ctx.createGain();
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(180, now);
+                    osc.frequency.exponentialRampToValueAtTime(50, now + 0.15);
+                    gain.gain.setValueAtTime(0.25, now);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.2);
+                    osc.connect(gain);
+                    gain.connect(ctx.destination);
+                    osc.start(now);
+                    osc.stop(now + 0.2);
+                } catch (e) { /* 静默处理 */ }
+            }
+
+            function playMessageSound() {
+                try {
+                    const ctx = getAudioCtx();
+                    const now = ctx.currentTime;
+                    const osc = ctx.createOscillator();
+                    const gain = ctx.createGain();
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(60, now);
+                    osc.frequency.setValueAtTime(55, now + 0.05);
+                    gain.gain.setValueAtTime(0.12, now);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.3);
+                    osc.connect(gain);
+                    gain.connect(ctx.destination);
+                    osc.start(now);
+                    osc.stop(now + 0.3);
+                } catch (e) { /* 静默处理 */ }
+            }
+
+            function playHeartbeat() {
+                try {
+                    const ctx = getAudioCtx();
+                    const volume = 0.03 + (heartbeatCount * 0.04);
+                    heartbeatCount++;
+                    const now = ctx.currentTime;
+                    for (let i = 0; i < 2; i++) {
+                        const t = now + i * 0.6;
+                        const osc = ctx.createOscillator();
+                        const gain = ctx.createGain();
+                        osc.type = 'sine';
+                        osc.frequency.setValueAtTime(45, t);
+                        osc.frequency.exponentialRampToValueAtTime(25, t + 0.35);
+                        gain.gain.setValueAtTime(0.001, t);
+                        gain.gain.setValueAtTime(volume, t + 0.05);
+                        gain.gain.exponentialRampToValueAtTime(0.001, t + 0.4);
+                        osc.connect(gain);
+                        gain.connect(ctx.destination);
+                        osc.start(t);
+                        osc.stop(t + 0.4);
+                    }
+                } catch (e) { /* 静默处理 */ }
+            }
+
+            function playClockTick() {
+                try {
+                    const ctx = getAudioCtx();
+                    const now = ctx.currentTime;
+                    const osc = ctx.createOscillator();
+                    const gain = ctx.createGain();
+                    osc.type = 'square';
+                    osc.frequency.setValueAtTime(800, now);
+                    gain.gain.setValueAtTime(0.04, now);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.03);
+                    osc.connect(gain);
+                    gain.connect(ctx.destination);
+                    osc.start(now);
+                    osc.stop(now + 0.03);
+                } catch (e) { /* 静默处理 */ }
+            }
+
+            function playWhiteNoise(duration = 0.5) {
+                try {
+                    const ctx = getAudioCtx();
+                    const bufferSize = ctx.sampleRate * duration;
+                    const buffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
+                    const data = buffer.getChannelData(0);
+                    for (let i = 0; i < bufferSize; i++) {
+                        data[i] = (Math.random() * 2 - 1) * 0.03;
+                    }
+                    const source = ctx.createBufferSource();
+                    const gain = ctx.createGain();
+                    const filter = ctx.createBiquadFilter();
+                    filter.type = 'bandpass';
+                    filter.frequency.value = 400;
+                    filter.Q.value = 0.5;
+                    source.buffer = buffer;
+                    gain.gain.setValueAtTime(0.04, ctx.currentTime);
+                    gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + duration);
+                    source.connect(filter);
+                    filter.connect(gain);
+                    gain.connect(ctx.destination);
+                    source.start();
+                } catch (e) { /* 静默处理 */ }
+            }
+
+            let clockTickInterval = null;
+
+            function startClockTicks() {
+                stopClockTicks();
+                clockTickInterval = setInterval(() => {
+                    if (currentStage === 2) playClockTick();
+                }, 1000);
+            }
+
+            function stopClockTicks() {
+                if (clockTickInterval) clearInterval(clockTickInterval);
+                clockTickInterval = null;
+            }
+
+            function pauseClockTickBriefly() {
+                stopClockTicks();
+                setTimeout(() => {
+                    if (currentStage === 2) {
+                        for (let i = 0; i < 4; i++) {
+                            setTimeout(() => playClockTick(), i * 180);
+                        }
+                        startClockTicks();
+                    }
+                }, 600);
+            }
+
+            // ==================== 阶段切换 ====================
+            function switchStage(from, to) {
+                if (isTransitioning) return;
+                isTransitioning = true;
+                playClickSound();
+
+                const fromEl = allStages[from];
+                const toEl = allStages[to];
+
+                // 淡出当前阶段
+                if (fromEl) {
+                    fromEl.classList.add('fading-out');
+                    fromEl.classList.remove('active');
+                }
+
+                // 短暂黑屏
+                globalOverlay.classList.add('active');
+
+                setTimeout(() => {
+                    // 清理
+                    if (fromEl) fromEl.classList.remove('fading-out');
+                    globalOverlay.classList.remove('active');
+
+                    // 显示新阶段
+                    if (toEl) {
+                        toEl.classList.add('active');
+                        toEl.classList.remove('fading-out');
+                    }
+
+                    currentStage = to;
+                    isTransitioning = false;
+
+                    // 阶段特定初始化
+                    onStageEnter(to);
+                }, 350);
+            }
+
+            function onStageEnter(stage) {
+                switch (stage) {
+                    case 2:
+                        startClockTicks();
+                        // 滚动到最左
+                        if (timelineViewport) timelineViewport.scrollLeft = 0;
+                        break;
+                    case 3:
+                        stopClockTicks();
+                        playWhiteNoise(0.4);
+                        playChatZhang();
+                        break;
+                    case 4:
+                        playChatJing();
+                        break;
+                    case 5:
+                        playHeartbeat();
+                        break;
+                    case 6:
+                        // 聚焦卡片已显示
+                        break;
+                    default:
+                        stopClockTicks();
+                }
+            }
+
+            // ==================== 阶段1：独白 ====================
+            const monologueParagraphs = [
+                "你叫林煦。洛城人，今年高三。如果有人问你，你会说你过着世界上最普通的生活——上课、打球、和朋友插科打诨、偶尔为考试焦虑。你有一个很幸福的家庭，一群够义气的哥们，成绩不算顶尖但够用。你妈常说你这人命好，从小就有贵人缘。",
+                "她说的是小景哥——景铭。你不知道怎么解释你们之间的关系。他不是你的亲人，不只是你的同学，严格来说，甚至不算是邻居。但从你记事起，他就一直在。五岁那年，你捡到一片银杏树的叶子送给他。七岁，他帮你妈拎菜上楼，说你妈年轻漂亮，把你妈夸得笑成了朵花儿，你妈让你给他拿瓶矿泉水。你端过去，他掐了一把你的脸。有次你被人堵在巷子里抢零花钱，他第二天就出现在校门口，那些混混再也没来过。初中军训晒脱一层皮，他给你们全班都送来了冰镇绿豆汤，全宿舍都以为他是你亲哥。",
+                "最大的转折发生在你十四岁那年。他搬到了你隔壁楼栋，又转学到你们学校，成了低你一级的'学弟'。从那以后，你们就形影不离。他每天早上在你楼下等你，课间操隔着两层楼都能感觉到他在人群里找你的视线，晚上陪你走回家，周末在你家蹭饭或者在你家蹭饭。你的朋友们都习惯了——找林煦？先找到那个高一的白净男生就行。你有时候觉得他对你太好，好到不真实。但每当你冒出这种念头，他就会递过来一杯奶茶或者一个保温桶，笑着说'趁热喝'，然后你就忘了。",
+	"你当然知道景铭不正常。他好像从来没有变过，容貌、声音，甚至身高。你第一次见到他时，你才刚刚够到他的腰；而现在，你已经同他一般高了。然而妈妈却不这样认为，她告诉你，景铭明明是同你一起长大的。",
+	"真奇怪。但，你并不打算去问景铭。不知道为什么，你总觉得他身上有太多的秘密，而他不会告诉你真相。"
+            ];
+
+            let currentParaIndex = 0;
+            let isTyping = false;
+            let typingTimer = null;
+
+            async function typeParagraph(text, targetEl) {
+                isTyping = true;
+                targetEl.innerHTML = '';
+                const cursor = document.createElement('span');
+                cursor.classList.add('cursor-blink');
+                targetEl.appendChild(cursor);
+
+                for (let i = 0; i < text.length; i++) {
+                    if (!isTyping) break;
+                    const char = text[i];
+                    cursor.insertAdjacentText('beforebegin', char);
+                    await new Promise(r => { typingTimer = setTimeout(r, 35 + Math.random() * 25); });
+                }
+                if (isTyping && targetEl.contains(cursor)) {
+                    cursor.remove();
+                }
+                isTyping = false;
+            }
+
+            async function showParagraph(index) {
+                if (index >= monologueParagraphs.length) return;
+                currentParaIndex = index;
+                paraIndicator.textContent = `— 第${index + 1}段 / 共${monologueParagraphs.length}段 —`;
+                monologueText.classList.remove('fade-out');
+                await typeParagraph(monologueParagraphs[index], monologueText);
+
+                if (index === monologueParagraphs.length - 1) {
+                    // 最后一段，显示继续按钮
+                    await new Promise(r => setTimeout(r, 1500));
+                    stage1ContinueBtn.classList.add('visible');
+                } else {
+                    // 自动滑入下一段
+                    await new Promise(r => setTimeout(r, 1500));
+                    if (currentParaIndex === index && isTyping === false) {
+                        monologueText.classList.add('fade-out');
+                        await new Promise(r => setTimeout(r, 500));
+                        showParagraph(index + 1);
+                    }
+                }
+            }
+
+            stage1ContinueBtn.addEventListener('click', () => {
+                if (isTyping) return;
+                if (currentParaIndex < monologueParagraphs.length - 1) {
+                    // 跳到下一段
+                    isTyping = false;
+                    if (typingTimer) clearTimeout(typingTimer);
+                    monologueText.classList.add('fade-out');
+                    setTimeout(() => showParagraph(currentParaIndex + 1), 500);
+                    stage1ContinueBtn.classList.remove('visible');
+                } else {
+                    // 进入阶段2
+                    isTyping = false;
+                    if (typingTimer) clearTimeout(typingTimer);
+                    playHeartbeat(); // 第一次心跳
+                    switchStage(1, 2);
+                }
+            });
+
+            // ==================== 阶段2：时间轴 ====================
+            const photoData = [{
+                year: '2008 · 3岁',
+                icon: '🍂',
+                bgStyle: 'radial-gradient(ellipse at 50% 55%, #e8c870 5%, #5a4a20 40%, #1a1208 100%)',
+                label: '银杏树下的初遇',
+                caption: '"这片叶子很漂亮，哥哥，送给你。"——这是我这辈子说的第一句有记忆的话。',
+                isCard7: false,
+            }, {
+                year: '2011 · 6岁',
+                icon: '🍢',
+                bgStyle: 'radial-gradient(ellipse at 55% 50%, #d4b896 5%, #6b5a40 35%, #1a1510 100%)',
+                label: '小学门口',
+                caption: '我妈不让我吃路边摊，小景哥偷偷买给我。芝麻球、烤面筋、鸡蛋仔，用竹签串成一排，蹲在路边分着吃。',
+                isCard7: false,
+            }, {
+                year: '2013 · 8岁',
+                icon: '🌳',
+                bgStyle: 'radial-gradient(ellipse at 45% 40%, #c8b898 5%, #5a4a30 40%, #181208 100%)',
+                label: '小区花园',
+                caption: '我总是荡完秋千才发现他在那里——手里拿着报纸或者书，就像一个普通的等孩子的家长。',
+                isCard7: false,
+            }, {
+                year: '2016 · 11岁',
+                icon: '🖊',
+                bgStyle: 'radial-gradient(ellipse at 50% 45%, #e0d0b0 5%, #6a5530 38%, #1a1008 100%)',
+                label: '生日礼物',
+                caption: '那年生日收了一堆毛绒玩具。小景哥送了一支钢笔。他说"好好写字，以后有用"。我现在用的还是那支笔。',
+                isCard7: false,
+            }, {
+                year: '2019 · 14岁',
+                icon: '🏫',
+                bgStyle: 'radial-gradient(ellipse at 50% 50%, #d8d0c0 5%, #7a6a48 38%, #1a1408 100%)',
+                label: '转学',
+                caption: '初三那年，他搬到了隔壁楼，转学到了我们学校。从此每天一起上学。同学们都说"你发小对你真好"。发小？哪有这样的发小？我感到毛骨悚然，',
+                isCard7: false,
+            }, {
+                year: '2021 · 16岁',
+                icon: '🏀',
+                bgStyle: 'radial-gradient(ellipse at 52% 48%, #e0d8c8 5%, #8a7a55 38%, #1a1208 100%)',
+                label: '篮球场',
+                caption: '高中。他坐在观众席上看着我打球。每场都来。打完递水、递毛巾、递我最喜欢的冰红茶。',
+                isCard7: false,
+            }, {
+                year: '2023 · 18岁 · 现在',
+                icon: '🌅',
+                bgStyle: 'radial-gradient(ellipse at 50% 45%, #f0e0c0 5%, #9a8a60 35%, #2a1a08 100%)',
+                label: '学校天台',
+                caption: '上周。他给我发了生日策划问卷，说今年要给我一个惊喜。我填完了，他笑得很开心。我问他准备什么，他说"你到时候就知道了"。',
+                isCard7: true,
+            }];
+
+            function buildTimeline() {
+                timelineTrack.innerHTML = '';
+                photoData.forEach((p, i) => {
+                    const card = document.createElement('div');
+                    card.classList.add('photo-card');
+                    if (p.isCard7) card.classList.add('card-7');
+                    card.dataset.index = i;
+                    card.innerHTML = `
+                        <div class="photo-frame" style="background:${p.bgStyle};">
+                            <div class="photo-inner">${p.icon}<br><span style="font-size:0.55rem;opacity:0.6;">${p.year.split('·')[0]}</span></div>
+                            ${p.isCard7 ? '<div class="photo-face-hotspot" id="faceHotspot"></div>' : ''}
+                        </div>
+                        <div class="photo-label">${p.label}</div>
+                        <div class="photo-caption">${p.caption}</div>
+                        ${p.isCard7 ? '<div class="photo-hidden-text" id="photoHiddenText">他看起来，和2008年那张照片里，一模一样。</div>' : ''}
+                    `;
+                    timelineTrack.appendChild(card);
+                });
+
+                // 照片7悬停检测
+                const faceHotspot = document.getElementById('faceHotspot');
+                const photoFrame7 = document.querySelector('.card-7 .photo-frame');
+                const photoHiddenText = document.getElementById('photoHiddenText');
+                let hoverTimer = null;
+
+                if (faceHotspot && photoFrame7) {
+                    faceHotspot.addEventListener('mouseenter', () => {
+                        hoverTimer = setTimeout(() => {
+                            if (!sepiaTriggered) {
+                                sepiaTriggered = true;
+                                photoFrame7.classList.add('sepia-flash');
+                                if (photoHiddenText) photoHiddenText.classList.add('visible');
+                                playHeartbeat();
+                                pauseClockTickBriefly();
+                                setTimeout(() => {
+                                    photoFrame7.classList.remove('sepia-flash');
+                                }, 1500);
+                                setTimeout(() => {
+                                    if (photoHiddenText) photoHiddenText.classList.remove('visible');
+                                }, 2200);
+                            }
+                        }, 2000);
+                    });
+                    faceHotspot.addEventListener('mouseleave', () => {
+                        if (hoverTimer) clearTimeout(hoverTimer);
+                    });
+                    // 触摸事件
+                    faceHotspot.addEventListener('touchstart', (e) => {
+                        e.stopPropagation();
+                        hoverTimer = setTimeout(() => {
+                            if (!sepiaTriggered) {
+                                sepiaTriggered = true;
+                                photoFrame7.classList.add('sepia-flash');
+                                if (photoHiddenText) photoHiddenText.classList.add('visible');
+                                playHeartbeat();
+                                pauseClockTickBriefly();
+                                setTimeout(() => photoFrame7.classList.remove('sepia-flash'), 1500);
+                                setTimeout(() => {
+                                    if (photoHiddenText) photoHiddenText.classList.remove('visible');
+                                }, 2200);
+                            }
+                        }, 2000);
+                    });
+                    faceHotspot.addEventListener('touchend', () => {
+                        if (hoverTimer) clearTimeout(hoverTimer);
+                    });
+                }
+            }
+
+            // 时间轴拖拽
+            let isDragging = false;
+            let dragStartX = 0;
+            let scrollStartX = 0;
+
+            timelineViewport.addEventListener('mousedown', (e) => {
+                isDragging = true;
+                dragStartX = e.clientX;
+                scrollStartX = timelineViewport.scrollLeft;
+                timelineViewport.style.cursor = 'grabbing';
+            });
+            window.addEventListener('mousemove', (e) => {
+                if (!isDragging) return;
+                const dx = e.clientX - dragStartX;
+                timelineViewport.scrollLeft = scrollStartX - dx;
+            });
+            window.addEventListener('mouseup', () => {
+                isDragging = false;
+                timelineViewport.style.cursor = 'grab';
+            });
+            timelineViewport.addEventListener('wheel', (e) => {
+                e.preventDefault();
+                timelineViewport.scrollLeft += e.deltaY;
+            }, { passive: false });
+
+            buildTimeline();
+
+            stage2ContinueBtn.addEventListener('click', () => {
+                stopClockTicks();
+                playWhiteNoise(0.3);
+                switchStage(2, 3);
+            });
+
+            // ==================== 阶段3：手机聊天·张浩 ====================
+            const zhangMessages = [
+                { sender: 'received', text: '周末出来打球不？', delay: 300 },
+                { sender: 'sent', text: '不行 小景哥让我填个东西 说生日策划用的', delay: 1400 },
+                { sender: 'received', text: '又来了哈哈哈 你那个发小年年都给你策划生日 我亲哥都没这么上心', delay: 1000 },
+                { sender: 'sent', text: '他就那样 啥都管', delay: 1200 },
+                { sender: 'received', text: '话说回来，你觉不觉得他有点奇怪？就是说不上来，太...周到了？我妈都没天天给我送早餐',
+                delay: 1000 },
+                { sender: 'sent', text: '...你这话说得好像他对我有什么企图似的', delay: 1800 },
+                { sender: 'received', text: '😰', delay: 1200, isEmoji: true },
+                { sender: 'received', text: '我不是那个意思好吧 就是觉得他对你太好了 好得不像正常人', delay: 1200 },
+                { sender: 'received', text: '而且你不觉得他长得有点那个...就是说...太嫩了？', delay: 2300, triggerFlash: true },
+                { sender: 'received',
+                    text: '他比你晚一年上高中的对吧？那他应该只比你小一岁，但你看他那个脸，说他十四五都有人信。我妹十四五，看着比他老。',
+                    delay: 1400 },
+                { sender: 'received', text: '算了不聊他了 下次有空再约球', delay: 2000 },
+                { sender: 'sent', text: '嗯 我先填问卷', delay: 1500 },
+            ];
+
+            async function playChatZhang() {
+                chatBodyZhang.innerHTML = '';
+                chatBodyZhang.scrollTop = 0;
+                await new Promise(r => setTimeout(r, 300));
+                chatBodyZhang.innerHTML = '<div class="msg-time-stamp">10月14日 20:38</div>';
+
+                for (const msg of zhangMessages) {
+                    const bubble = document.createElement('div');
+                    bubble.classList.add('msg-bubble');
+                    bubble.classList.add(msg.sender === 'sent' ? 'sent' : 'received');
+                    bubble.textContent = msg.text;
+                    chatBodyZhang.appendChild(bubble);
+                    chatBodyZhang.scrollTop = chatBodyZhang.scrollHeight;
+                    playMessageSound();
+
+                    if (msg.triggerFlash) {
+                        setTimeout(() => {
+                            chatBodyZhang.classList.add('flash-subtle');
+                            playWhiteNoise(0.35);
+                            setTimeout(() => chatBodyZhang.classList.remove('flash-subtle'), 550);
+                        }, 200);
+                    }
+
+                    await new Promise(r => setTimeout(r, msg.delay));
+                }
+            }
+
+            closeHint3.addEventListener('click', () => {
+                switchStage(3, 4);
+            });
+
+            // ==================== 阶段4：手机聊天·景铭 ====================
+            const jingMessages = [
+                { sender: 'received-jing', text: '煦，生日快乐。', delay: 400 },
+                { sender: 'received-jing', text: '麻烦填一下这个问卷，我好准备礼物。', delay: 700, showCard: true },
+                { sender: 'sent', text: '你每年都这么认真哈哈哈 到底准备了啥？', delay: 1800 },
+                { sender: 'received-jing', text: '因为我只有你。', delay: 2500, bloodPulse: true },
+                { sender: 'received-jing', text: '逗你的。快填吧。问卷挺短的。', delay: 1200 },
+                { sender: 'sent', text: '好啦好啦 现在填', delay: 1500 },
+            ];
+
+            async function playChatJing() {
+                chatBodyJing.innerHTML = '';
+                chatBodyJing.scrollTop = 0;
+                await new Promise(r => setTimeout(r, 300));
+                chatBodyJing.innerHTML = '<div class="msg-time-stamp">10月14日 20:55</div>';
+
+                for (const msg of jingMessages) {
+                    if (msg.showCard) {
+                        // 先显示文字气泡
+                        const bubble = document.createElement('div');
+                        bubble.classList.add('msg-bubble', 'received', 'from-jing');
+                        bubble.textContent = msg.text;
+                        chatBodyJing.appendChild(bubble);
+                        chatBodyJing.scrollTop = chatBodyJing.scrollHeight;
+                        playMessageSound();
+                        await new Promise(r => setTimeout(r, 600));
+
+                        // 显示链接卡片
+                        const card = document.createElement('div');
+                        card.classList.add('link-card-inline');
+                        card.id = 'linkCardStage4';
+                        card.innerHTML = `
+                            <div class="link-card-icon-sm">📋</div>
+                            <div class="link-card-text-sm">煦的生日策划问卷</div>
+                        `;
+                        chatBodyJing.appendChild(card);
+                        chatBodyJing.scrollTop = chatBodyJing.scrollHeight;
+
+                        // 卡片点击
+                        card.addEventListener('click', () => {
+                            card.classList.add('card-flash');
+                            playHeartbeat();
+                            setTimeout(() => {
+                                card.classList.remove('card-flash');
+                                switchStage(4, 5);
+                            }, 350);
+                        });
+                    } else {
+                        const bubble = document.createElement('div');
+                        bubble.classList.add('msg-bubble');
+                        if (msg.sender === 'sent') {
+                            bubble.classList.add('sent');
+                        } else {
+                            bubble.classList.add('received', 'from-jing');
+                        }
+                        bubble.textContent = msg.text;
+                        chatBodyJing.appendChild(bubble);
+                        chatBodyJing.scrollTop = chatBodyJing.scrollHeight;
+                        playMessageSound();
+
+                        if (msg.bloodPulse) {
+                            setTimeout(() => {
+                                bubble.classList.add('blood-pulse');
+                                playHeartbeat();
+                                setTimeout(() => bubble.classList.remove('blood-pulse'), 1600);
+                            }, 300);
+                        }
+                    }
+                    await new Promise(r => setTimeout(r, msg.delay));
+                }
+            }
+
+            closeHint4.addEventListener('click', () => {
+                switchStage(4, 5);
+            });
+
+            // ==================== 阶段5：放学路上 ====================
+            stage5ContinueBtn.addEventListener('click', () => {
+                switchStage(5, 6);
+            });
+
+            // ==================== 阶段6：聚焦链接卡片 ====================
+            focusCard.addEventListener('click', () => {
+                playHeartbeat();
+                playClickSound();
+                focusCard.style.background = '#f0d8d0';
+                focusCard.style.borderColor = 'rgba(180,60,40,0.6)';
+                focusCard.style.transition = 'all 0.3s ease';
+
+                setTimeout(() => {
+                    focusCard.style.background = '#e8e0ce';
+                    focusCard.style.borderColor = 'rgba(180,150,100,0.55)';
+                }, 350);
+
+                // 触发场景切换
+                setTimeout(() => {
+                    if (window.gameAPI && typeof window.gameAPI.switchToScene === 'function') {
+                        window.gameAPI.switchToScene('scene-2');
+                        if (window.gameAPI.updateState) {
+                            window.gameAPI.updateState({ currentScene: 'scene-2' });
+                        }
+                    } else {
+                        // 独立运行回退
+                        document.body.style.transition = 'opacity 1s';
+                        document.body.style.opacity = '0';
+                        const toast = document.createElement('div');
+                        toast.style.cssText = `
+                            position:fixed;inset:0;z-index:9999;display:flex;
+                            align-items:center;justify-content:center;
+                            background:#1a1a1a;color:#c4a97d;
+                            font-family:'Noto Serif SC','STSong',serif;
+                            font-size:1.2rem;letter-spacing:0.1em;
+                            text-align:center;flex-direction:column;gap:1rem;
+                            opacity:1;transition:opacity 1s;
+                        `;
+                        toast.innerHTML = `
+                            <p>📋 问卷已打开</p>
+                            <p style="font-size:0.8rem;opacity:0.6;">正在进入第二章 · 问卷·生日快乐</p>
+                            <p style="font-size:0.65rem;opacity:0.4;">Scene-2 加载中…</p>
+                        `;
+                        document.body.appendChild(toast);
+                        setTimeout(() => {
+                            toast.style.opacity = '0';
+                            setTimeout(() => toast.remove(), 1000);
+                        }, 2800);
+                    }
+                }, 450);
+            });
+
+            // ==================== 键盘快捷键 ====================
+            document.addEventListener('keydown', (e) => {
+                if (e.key === ' ' || e.key === 'Enter') {
+                    if (currentStage === 1 && stage1ContinueBtn.classList.contains('visible') && !isTyping) {
+                        e.preventDefault();
+                        stage1ContinueBtn.click();
+                    } else if (currentStage === 5) {
+                        e.preventDefault();
+                        stage5ContinueBtn.click();
+                    }
+                }
+                if (e.key === 'Escape' && (currentStage === 3 || currentStage === 4)) {
+                    e.preventDefault();
+                    if (currentStage === 3) switchStage(3, 4);
+                    if (currentStage === 4) switchStage(4, 5);
+                }
+            });
+
+            // ==================== 初始化 ====================
+            function init() {
+                console.log('🪙 《铜钱与牙印》第一章：现世·日常的裂痕');
+                console.log('👤 林煦 · 第一人称');
+                console.log('📍 阶段1：独白 → 阶段2：时间轴 → 阶段3：张浩聊天 → 阶段4：景铭聊天 → 阶段5：放学路上 → 阶段6：问卷链接');
+                console.log('—————————————————————————————');
+
+                currentStage = 1;
+                isTransitioning = false;
+                sepiaTriggered = false;
+                heartbeatCount = 0;
+                currentParaIndex = 0;
+                isTyping = false;
+
+                // 隐藏所有阶段
+                Object.values(allStages).forEach(el => {
+                    el.classList.remove('active', 'fading-out');
+                });
+                // 显示阶段1
+                allStages[1].classList.add('active');
+                stage1ContinueBtn.classList.remove('visible');
+                monologueText.classList.remove('fade-out');
+                paraIndicator.textContent = '';
+                chatBodyZhang.innerHTML = '';
+                chatBodyJing.innerHTML = '';
+                globalOverlay.classList.remove('active');
+                stopClockTicks();
+
+                // 检查全局状态
+                if (window.gameAPI && window.gameAPI.getState) {
+                    const state = window.gameAPI.getState();
+                    if (state.collectedClues && state.collectedClues.includes('手机异常')) {
+                        console.log('📌 线索「手机异常」已存在');
+                    }
+                }
+
+                // 开始阶段1独白
+                setTimeout(() => showParagraph(0), 600);
+                // 环境白噪音
+                setTimeout(() => playWhiteNoise(1.2), 800);
+            }
+
+            // 暴露API
+            window.scene1API = {
+                init: init,
+                getCurrentStage: () => currentStage,
+                reset: init,
+            };
+
+            init();
+            console.log('✅ 第一章初始化完成');
+        })();
+    </script>
+</body>
+</html>

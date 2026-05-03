@@ -1,0 +1,934 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>铜钱与牙印 · 第五章 · 衣柜·第一世档案</title>
+    <style>
+        :root {
+            --bg-deep: #0a0806;
+            --cabinet-wood: #2a1a0c;
+            --cabinet-inner: #1a0e04;
+            --paper-white: #e8dcc8;
+            --paper-aged: #d8c4a0;
+            --paper-yellow: #d0c0a0;
+            --paper-hk: #e0d8c8;
+            --text-main: #3a2818;
+            --text-dim: #5a4030;
+            --text-blood: #6a1010;
+            --text-cinnabar: #8b3020;
+            --ink-blue: #2a3a5a;
+            --goldred-light: #d4451e;
+            --goldred-dim: rgba(212, 69, 30, 0.5);
+            --gold-particle: rgba(220, 180, 40, 0.7);
+            --lamp-glow: rgba(220, 180, 120, 0.25);
+            --lamp-warm: rgba(200, 150, 80, 0.15);
+            --font-diary: 'Noto Serif SC', 'STSong', 'SimSun', 'KaiTi', '华文楷体', 'Georgia', 'Times New Roman',
+                serif;
+            --font-note: 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans SC', sans-serif;
+        }
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        html,
+        body {
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            background: #000;
+            font-family: var(--font-diary);
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+            user-select: none;
+            -webkit-user-select: none;
+            -webkit-tap-highlight-color: transparent;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        /* ============ 场景容器 ============ */
+        .cabinet-scene {
+            position: relative;
+            width: 86vw;
+            max-width: 720px;
+            height: 82vh;
+            max-height: 640px;
+            display: flex;
+            flex-direction: column;
+            border-radius: 4px;
+            overflow: hidden;
+            box-shadow: 0 0 60px rgba(0, 0, 0, 0.85), 0 0 0 6px rgba(30, 18, 8, 0.6);
+        }
+
+        /* ============ 衣柜门 ============ */
+        .cabinet-doors {
+            position: absolute;
+            inset: 0;
+            z-index: 5;
+            pointer-events: none;
+            display: flex;
+            opacity: 0;
+            transition: opacity 0.8s;
+        }
+        .cabinet-doors.visible {
+            opacity: 1;
+        }
+        .door-left,
+        .door-right {
+            flex: 1;
+            background: linear-gradient(180deg, #3a2210 0%, #2a1808 40%, #3a2210 70%, #1a0c04 100%);
+            border: 2px solid rgba(40, 20, 8, 0.5);
+            box-shadow: inset 0 0 30px rgba(0, 0, 0, 0.5);
+            transition: transform 1.2s cubic-bezier(0.4, 0, 0.6, 1);
+            position: relative;
+        }
+        .door-left {
+            transform: translateX(0);
+            border-right: 1px solid rgba(20, 10, 4, 0.8);
+            transform-origin: left center;
+        }
+        .door-right {
+            transform: translateX(0);
+            border-left: 1px solid rgba(20, 10, 4, 0.8);
+            transform-origin: right center;
+        }
+        .cabinet-doors.open .door-left {
+            transform: translateX(-105%);
+        }
+        .cabinet-doors.open .door-right {
+            transform: translateX(105%);
+        }
+        .door-handle {
+            position: absolute;
+            top: 45%;
+            width: 8px;
+            height: 60px;
+            background: linear-gradient(180deg, #6b4a28, #4a3018, #6b4a28);
+            border-radius: 4px;
+            box-shadow: 0 0 6px rgba(0, 0, 0, 0.5);
+            border: 1px solid rgba(80, 50, 20, 0.6);
+        }
+        .door-left .door-handle {
+            right: 8px;
+        }
+        .door-right .door-handle {
+            left: 8px;
+        }
+        .door-ornament {
+            position: absolute;
+            inset: 15%;
+            border: 1px solid rgba(60, 35, 18, 0.3);
+            pointer-events: none;
+            border-radius: 2px;
+        }
+
+        /* ============ 暗格内部 ============ */
+        .cabinet-inner {
+            flex: 1;
+            background: var(--cabinet-inner);
+            display: flex;
+            flex-direction: column;
+            position: relative;
+            z-index: 2;
+            overflow-y: auto;
+            overflow-x: hidden;
+            -webkit-overflow-scrolling: touch;
+            padding: 0;
+        }
+        .cabinet-inner::-webkit-scrollbar {
+            width: 4px;
+        }
+        .cabinet-inner::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        .cabinet-inner::-webkit-scrollbar-thumb {
+            background: rgba(120, 80, 40, 0.3);
+            border-radius: 2px;
+        }
+
+        /* 光源 */
+        .lamp-source {
+            position: sticky;
+            top: 0;
+            z-index: 3;
+            width: 100%;
+            height: 3px;
+            background: linear-gradient(180deg, rgba(220, 180, 120, 0.5) 0%, transparent 100%);
+            pointer-events: none;
+            box-shadow: 0 0 40px rgba(200, 150, 80, 0.3), 0 0 80px rgba(180, 130, 60, 0.15);
+            margin-bottom: -3px;
+        }
+
+        /* 画像 */
+        .inner-portrait {
+            position: relative;
+            padding: 1rem 1.5rem 0.4rem;
+            text-align: center;
+            border-bottom: 1px solid rgba(120, 80, 40, 0.2);
+            z-index: 2;
+        }
+        .portrait-frame {
+            display: inline-block;
+            width: 80px;
+            height: 100px;
+            background: radial-gradient(ellipse at 45% 40%, #c8b898 5%, #8a7050 35%, #3a2818 70%);
+            border: 3px solid rgba(100, 60, 30, 0.6);
+            box-shadow: 0 0 20px rgba(0, 0, 0, 0.5), inset 0 0 8px rgba(0, 0, 0, 0.3);
+            cursor: pointer;
+            transition: all 0.5s;
+            border-radius: 2px;
+            position: relative;
+            overflow: hidden;
+        }
+        .portrait-frame:hover {
+            box-shadow: 0 0 30px rgba(200, 150, 80, 0.3), 0 0 60px rgba(180, 120, 50, 0.15), inset 0 0 12px rgba(0,
+                    0, 0, 0.4);
+            border-color: rgba(180, 120, 60, 0.7);
+        }
+        .portrait-frame .portrait-inner {
+            width: 100%;
+            height: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2rem;
+            color: rgba(200, 170, 130, 0.4);
+            letter-spacing: 0.1em;
+            position: relative;
+            z-index: 1;
+        }
+        .portrait-caption {
+            display: block;
+            font-size: 0.5rem;
+            letter-spacing: 0.1em;
+            color: #8a6a48;
+            margin-top: 5px;
+            font-family: var(--font-diary);
+            text-align: center;
+            line-height: 1.5;
+        }
+
+        /* 遗物容器 */
+        .relics-container {
+            padding: 0.3rem 1.5rem 1.5rem;
+            display: flex;
+            flex-direction: column;
+            gap: 0;
+            z-index: 2;
+        }
+        .shelf-divider {
+            width: 100%;
+            height: 5px;
+            background: rgba(60, 35, 15, 0.6);
+            border-radius: 1px;
+            box-shadow: 0 1px 2px rgba(0, 0, 0, 0.4);
+            margin: 0.2rem 0;
+        }
+        .relic-card {
+            display: flex;
+            align-items: flex-start;
+            gap: 0.8rem;
+            padding: 0.6rem 0;
+            cursor: pointer;
+            transition: all 0.4s;
+            border-radius: 4px;
+            border-left: 2px solid transparent;
+            padding-left: 0.8rem;
+        }
+        .relic-card:hover {
+            background: rgba(200, 150, 80, 0.05);
+            border-left-color: rgba(180, 120, 60, 0.3);
+        }
+        .relic-card.expanded {
+            background: rgba(200, 150, 80, 0.07);
+            border-left-color: rgba(200, 140, 70, 0.5);
+        }
+        .relic-icon-area {
+            width: 48px;
+            height: 48px;
+            flex-shrink: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 4px;
+            border: 1px solid rgba(100, 70, 40, 0.3);
+            background: rgba(30, 18, 8, 0.5);
+            font-size: 1.2rem;
+            color: rgba(180, 140, 100, 0.5);
+            transition: all 0.4s;
+        }
+        .relic-card.expanded .relic-icon-area {
+            border-color: rgba(180, 120, 60, 0.5);
+            box-shadow: 0 0 12px rgba(180, 120, 60, 0.2);
+        }
+        .relic-info {
+            flex: 1;
+            min-width: 0;
+        }
+        .relic-title {
+            font-size: 0.7rem;
+            letter-spacing: 0.05em;
+            color: #c4a060;
+            font-weight: 500;
+            margin-bottom: 2px;
+        }
+        .relic-brief {
+            font-size: 0.58rem;
+            color: #8a7050;
+            letter-spacing: 0.03em;
+            line-height: 1.4;
+            opacity: 0.7;
+        }
+        .relic-detail {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.6s ease, opacity 0.5s ease, margin 0.5s ease;
+            opacity: 0;
+            margin-top: 0;
+            background: rgba(20, 12, 6, 0.5);
+            border-radius: 4px;
+            padding: 0 0.8rem;
+            border: 1px solid transparent;
+        }
+        .relic-card.expanded .relic-detail {
+            max-height: 900px;
+            opacity: 1;
+            margin-top: 0.6rem;
+            border-color: rgba(120, 80, 40, 0.25);
+            padding: 0.8rem;
+        }
+        .detail-text {
+            font-size: 0.64rem;
+            line-height: 1.8;
+            letter-spacing: 0.04em;
+            color: #b8a080;
+            font-family: var(--font-diary);
+        }
+        .detail-text .letter-content {
+            font-style: italic;
+            color: #c0b090;
+            display: block;
+            padding: 0.5rem 0.6rem;
+            border-left: 2px solid rgba(180, 140, 100, 0.3);
+            margin: 0.4rem 0;
+            background: rgba(30, 18, 8, 0.3);
+            border-radius: 2px;
+            line-height: 1.7;
+        }
+        .detail-text .note-content {
+            color: #a09078;
+            display: block;
+            padding: 0.4rem 0;
+            font-size: 0.6rem;
+            letter-spacing: 0.04em;
+        }
+        .detail-text .cinnabar-note {
+            color: #8b3020;
+            font-size: 0.56rem;
+            letter-spacing: 0.05em;
+            font-style: italic;
+            display: block;
+            margin-top: 0.3rem;
+            padding: 0.3rem 0;
+            border-top: 1px solid rgba(139, 48, 32, 0.2);
+        }
+        .detail-text .hidden-line {
+            color: #6a5040;
+            font-size: 0.5rem;
+            letter-spacing: 0.04em;
+            opacity: 0.5;
+            font-style: italic;
+            display: block;
+            margin-top: 0.5rem;
+            text-align: right;
+        }
+        .detail-text .stone-inscription {
+            display: block;
+            text-align: center;
+            font-size: 1.1rem;
+            letter-spacing: 0.3em;
+            color: #a08868;
+            padding: 0.4rem;
+            font-weight: 500;
+        }
+        .detail-text .stone-inscription-sub {
+            display: block;
+            text-align: center;
+            font-size: 0.45rem;
+            color: #8a7060;
+            margin-top: -0.2rem;
+            margin-bottom: 0.4rem;
+        }
+
+        /* 双印并排 */
+        .dual-prints {
+            display: flex;
+            gap: 1rem;
+            justify-content: center;
+            padding: 0.5rem 0;
+        }
+        .handprint-card {
+            flex: 1;
+            max-width: 140px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.4s;
+            padding: 0.3rem;
+            border-radius: 4px;
+            border: 1px solid transparent;
+            position: relative;
+        }
+        .handprint-card:hover {
+            border-color: rgba(180, 120, 60, 0.4);
+            background: rgba(200, 150, 80, 0.05);
+        }
+        .handprint-visual {
+            font-size: 2.8rem;
+            display: block;
+            padding: 0.3rem;
+            transition: all 0.5s;
+        }
+        .handprint-label {
+            font-size: 0.5rem;
+            color: #9a7a58;
+            letter-spacing: 0.04em;
+            display: block;
+            margin-top: 2px;
+        }
+        .compare-btn {
+            font-family: var(--font-diary);
+            font-size: 0.55rem;
+            letter-spacing: 0.08em;
+            color: #c4a060;
+            background: rgba(30, 18, 8, 0.7);
+            border: 1px solid rgba(180, 120, 60, 0.4);
+            padding: 4px 14px;
+            cursor: pointer;
+            border-radius: 3px;
+            transition: all 0.4s;
+            margin: 0.3rem auto;
+            display: block;
+        }
+        .compare-btn:hover {
+            border-color: rgba(210, 150, 80, 0.7);
+            color: #d4b870;
+            box-shadow: 0 0 12px rgba(180, 130, 60, 0.2);
+        }
+
+        /* 特效 */
+        .stitch-glow {
+            animation: stitchFlash 1.2s ease-out;
+        }
+        @keyframes stitchFlash {
+            0%,
+            100% {
+                text-shadow: none;
+            }
+            25% {
+                text-shadow: 0 0 6px rgba(220, 180, 40, 0.5), 0 0 14px rgba(200, 150, 30, 0.25);
+            }
+            60% {
+                text-shadow: 0 0 3px rgba(220, 180, 40, 0.3);
+            }
+        }
+        .bottle-flash {
+            animation: bottleGlow 0.4s ease-out;
+        }
+        @keyframes bottleGlow {
+            0% {
+                box-shadow: 0 0 4px rgba(220, 180, 40, 0.6);
+            }
+            50% {
+                box-shadow: 0 0 25px rgba(240, 200, 30, 0.9), 0 0 50px rgba(200, 150, 20, 0.5);
+            }
+            100% {
+                box-shadow: 0 0 4px rgba(220, 180, 40, 0.2);
+            }
+        }
+        .compare-flash {
+            animation: compareOverlay 1.5s ease-in-out;
+        }
+        @keyframes compareOverlay {
+            0%,
+            100% {
+                filter: brightness(1);
+            }
+            30% {
+                filter: brightness(1.4) sepia(0.3);
+            }
+            60% {
+                filter: brightness(0.9) sepia(0.5);
+            }
+        }
+
+        /* 过渡提示 */
+        .transition-hint {
+            text-align: center;
+            padding: 1rem;
+            color: #8a6a48;
+            font-size: 0.6rem;
+            letter-spacing: 0.08em;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 1s;
+            cursor: pointer;
+            font-family: var(--font-diary);
+            border-top: 1px solid rgba(120, 80, 40, 0.2);
+            margin: 0.3rem 1.5rem 0.8rem;
+            animation: hintPulse 4s ease-in-out infinite;
+        }
+        @keyframes hintPulse {
+            0%,
+            100% {
+                opacity: 0.4;
+            }
+            50% {
+                opacity: 0.8;
+            }
+        }
+        .transition-hint.visible {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        /* 响应式 */
+        @media (max-width: 768px) {
+            .cabinet-scene {
+                width: 94vw;
+                height: 76vh;
+                max-height: 540px;
+            }
+            .relic-card {
+                gap: 0.5rem;
+                padding-left: 0.5rem;
+            }
+            .relic-icon-area {
+                width: 38px;
+                height: 38px;
+                font-size: 0.9rem;
+            }
+            .relic-title {
+                font-size: 0.62rem;
+            }
+            .detail-text {
+                font-size: 0.56rem;
+                line-height: 1.6;
+            }
+            .portrait-frame {
+                width: 60px;
+                height: 75px;
+            }
+            .handprint-visual {
+                font-size: 2rem;
+            }
+            .dual-prints {
+                gap: 0.5rem;
+            }
+        }
+        @media (max-width: 480px) {
+            .cabinet-scene {
+                width: 98vw;
+                height: 70vh;
+                max-height: 460px;
+            }
+            .relic-card {
+                gap: 0.3rem;
+                padding: 0.4rem 0;
+                padding-left: 0.3rem;
+            }
+            .relic-icon-area {
+                width: 30px;
+                height: 30px;
+                font-size: 0.7rem;
+            }
+            .detail-text {
+                font-size: 0.5rem;
+                line-height: 1.45;
+            }
+            .portrait-frame {
+                width: 48px;
+                height: 60px;
+            }
+            .handprint-visual {
+                font-size: 1.6rem;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="cabinet-scene" id="cabinetScene">
+        <!-- 衣柜门 -->
+        <div class="cabinet-doors visible" id="cabinetDoors">
+            <div class="door-left">
+                <div class="door-handle"></div>
+                <div class="door-ornament"></div>
+            </div>
+            <div class="door-right">
+                <div class="door-handle"></div>
+                <div class="door-ornament"></div>
+            </div>
+        </div>
+
+        <!-- 暗格内部 -->
+        <div class="cabinet-inner" id="cabinetInner">
+            <div class="lamp-source"></div>
+
+            <!-- 画像 -->
+            <div class="inner-portrait">
+                <div class="portrait-frame" id="portraitFrame" title="景泽·光绪十八年·广府">
+                    <div class="portrait-inner">景</div>
+                </div>
+                <span class="portrait-caption">景泽 · 光绪十八年 · 广府<br>—— 这就是一切的开始 ——</span>
+            </div>
+
+            <div class="shelf-divider"></div>
+
+            <!-- 遗物容器 -->
+            <div class="relics-container" id="relicsContainer">
+                <!-- 遗物一：信件 -->
+                <div class="relic-card" id="relicLetter">
+                    <div class="relic-icon-area">✉</div>
+                    <div class="relic-info">
+                        <div class="relic-title">遗物一 · 被撕裂又缝合的信件</div>
+                        <div class="relic-brief">一封用丝线缝合的洋纸信，撕裂处渗出极细的金红色光。</div>
+                    </div>
+                    <div class="relic-detail">
+                        <div class="detail-text">
+                            <span class="letter-content" id="letterContent">
+                                二哥，船票在桌上。腊月十八。珠江口。你答应过我。<br>
+                                那个洋人我已经让他走了。景家没了。什么都没有了。<br>
+                                我只有你。你必须来。不来我就——
+                            </span>
+                            <span class="cinnabar-note">「不来我就恨你一辈子。——这是他没写完的话。他恨了我一辈子，直到他把药丸塞进我嘴里。」</span>
+                            <span class="note-content">
+                                这封信是我写的。光绪十八年腊月，我把它夹在二哥的烟枪下面。
+                                他从窗户翻出来，攥着船票跑到码头。他说：爹让人锁了门。
+                                船沉了。他死了。
+                                这封信我后来从广府老宅的废墟里翻出来，已经碎成了六片。
+                                我缝了它整整一个晚上。针脚太丑了——没人教过我缝东西。
+                                二哥教过我写字、摸鱼、在枯井边看月亮。
+                                他没教过我怎么缝一封信。
+                                也没教过我，怎么在一个没有他的世界上活下去。——景铭
+                            </span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="shelf-divider"></div>
+
+                <!-- 遗物二：石片 -->
+                <div class="relic-card" id="relicStone">
+                    <div class="relic-icon-area">🪨</div>
+                    <div class="relic-info">
+                        <div class="relic-title">遗物二 · 枯井残片 · 月下诀别</div>
+                        <div class="relic-brief">一块从井沿敲下的灰白石片，刻着两个字。</div>
+                    </div>
+                    <div class="relic-detail">
+                        <div class="detail-text">
+                            <span class="stone-inscription">「我走」</span>
+                            <span class="stone-inscription-sub">第一个字刻了三四遍，第二个字力气忽然散了。</span>
+                            <span class="note-content">
+                                景家彻底完了的那个晚上，我在枯井边找到他。他坐在井沿上看月亮，没抽鸦片，没说话。月光把他照得像一尊瓷人。
+                                我说：我要走了。坐船，后天。你跟我一起走。
+                                他看了我很久。然后抬手拍了拍我的肩膀，说了两个字：『我走。』
+                                第二天我去井边找他——他不在了。井沿上多了这两个字，他用指甲刻的。石粉还在。
+                                后来在码头，他从人群里冲出来，一身黑色旧棉袍，连一件像样的行李都没带。
+                                原来他说的是真的。他真的跟我走了。
+                                这石头我敲下来之后在怀里揣了很多年。从广府揣到吉林，从吉林揣到陇东。揣到石头磨得发亮，字快看不见了。后来不敢再揣了，怕磨没了。锁在这里。偶尔拿出来看看，还能认得出那是两个字。——景铭
+                            </span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="shelf-divider"></div>
+
+                <!-- 遗物三：琉璃瓶 -->
+                <div class="relic-card" id="relicBottle">
+                    <div class="relic-icon-area" id="bottleIcon">⚗</div>
+                    <div class="relic-info">
+                        <div class="relic-title">遗物三 · 药丸的容器 · 空无一物</div>
+                        <div class="relic-brief">一个拇指大的琉璃瓶，瓶底有鱼鳞刻痕，内部有极淡的金红色残留。</div>
+                    </div>
+                    <div class="relic-detail">
+                        <div class="detail-text">
+                            <span class="note-content">
+                                这条鱼——
+                                我和二哥在河汊子里捞到它的时候，它才巴掌大。灰绿色的，像一条不起眼的草鱼。二哥把它捧在手心里，它翻了肚皮。二哥说带回去养，我说它会死的。后来我们蹲在河边把它放回了水里。它甩了甩尾巴，沉进水草丛里不见了。二哥对着水面挥手，漂亮的凤眼笑得眯成两条缝。那是光绪八年。二哥十一岁。我八岁。
+                                十一年后。它回来了。在沉船的那片海底——它变得比一艘船还大，浑身金红色的鳞片，像落日熔进了它的身体里。它从嘴里吐出一颗药丸，浑圆的，拇指大小，通体透明，里面封着一团流动的金红色光芒。
+                                二哥接住了那颗药丸。他把药丸塞进我嘴里。他的手在抖，但他的眼睛——那双凤眼——第一次没有鸦片烟的迷蒙，没有玩世不恭的懒散，只有一种干干净净的、毫不躲闪的注视。他的嘴唇贴着我的耳廓，说：吃下去，活下去。
+                                然后他说：替二哥好好活。
+                                然后他说：莫要再恨我了。
+                                然后药丸化在我的舌尖上，清甜的。我咽下去了。
+                                他把永生给了我。把死亡留给了自己。
+                                这个瓶子是我后来从那条英国商船上偷的。我把瓶里的鼻烟倒了，洗干净，放在枕头下面。这么多年，它一直是空的。药丸再也没有回来过。——景铭
+                            </span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="shelf-divider"></div>
+
+                <!-- 遗物四：双印 -->
+                <div class="relic-card" id="relicHandprint">
+                    <div class="relic-icon-area">🖐</div>
+                    <div class="relic-info">
+                        <div class="relic-title">遗物四 · 虎口印记 · 朱砂双印</div>
+                        <div class="relic-brief">两张宣纸，各印着一只右手。虎口上各有一圈牙印，镜像对称。</div>
+                    </div>
+                    <div class="relic-detail">
+                        <div class="detail-text">
+                            <div class="dual-prints" id="dualPrints">
+                                <div class="handprint-card" id="printJingming">
+                                    <span class="handprint-visual">✋</span>
+                                    <span class="handprint-label">景铭右手 · 景泽所咬</span>
+                                </div>
+                                <div class="handprint-card" id="printJingze">
+                                    <span class="handprint-visual">✋</span>
+                                    <span class="handprint-label">景泽右手 · 景铭咬回来的</span>
+                                </div>
+                            </div>
+                            <button class="compare-btn" id="compareBtn">比对牙印</button>
+                            <span class="note-content">
+                                这是我的右手。这是我二哥的右手。
+                                虎口上的牙印，第一枚是我自己咬的——在花厅外面，我从门缝里看见他和洋人在一起。我想叫出来。咬住了自己的手。皮肉嵌进牙齿的那一刻，血漫进嘴里。那是我自己的愤怒。还有愤怒底下，我当时不敢命名的东西。
+                                但那一枚牙印没有跟到今生。跟到今生的是第二枚——和第三枚。
+                                第二枚在当晚。他从井边回来，站在我床前。月光把他照得像一尊瓷人。我把他拽倒在床上——那动作不是梦，是真实的，粗暴的，带着恨的。他的后脑勺磕在床沿上，闷响了一声。他没有推开我。他咬住了我的虎口。不是反抗——是某种比反抗更暴烈的东西。牙齿嵌进皮肉。血腥味漫出来。
+                                我愣住了。然后我咬回去了。
+                                这就是第三枚牙印。我在黑暗中找到了他虎口的位置，用牙齿合上去。我的血和他的血混在一起，分不清是谁的。他在我嘴里闷哼了一声——那声音不像痛，像一只终于找到巢穴的野兽，在用全身的力气确认这个巢穴不会塌。
+                                我们从那张床上起来的时候，手上各多了一枚牙印。这两枚牙印从此再也没有分开过——无论我沉入地底多少次，新皮长出来，牙印跟着长出来。不是诅咒。是他留在我身体里唯一不会腐烂的东西。我留在他身体里的东西，随着他的尸骨一起葬在了海底——只有眉心那点朱砂，是怪鱼替他留下的记号。
+                                一百多年了。我还在等。等他的手重新长出这枚牙印。等他凭着这个认出我。
+                                他在最后一世——姚乐怡——答应过我。她会认出来，然后跟我走。
+                            </span>
+                            <span class="note-content" style="font-size:0.5rem;color:#8a7050;">
+                                ——景铭 · 民国二十二年元月·补记于吉林 · 公元二〇〇四年冬·补记于香港
+                            </span>
+                            <span class="hidden-line">
+                                那天在花厅外面，我咬下去的时候，看见了他仰起头露出喉结的样子。我的愤怒是真的。但愤怒底下有别的东西。我那时候不知道。现在知道了。
+                            </span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 过渡提示 -->
+            <div class="transition-hint" id="transitionHint">— 查看完所有遗物后 · 点击画像进入记忆闪回 → —</div>
+        </div>
+    </div>
+
+    <script>
+        (function() {
+            const cabinetDoors = document.getElementById('cabinetDoors');
+            const portraitFrame = document.getElementById('portraitFrame');
+            const transitionHint = document.getElementById('transitionHint');
+            const relicCards = document.querySelectorAll('.relic-card');
+            const relicLetter = document.getElementById('relicLetter');
+            const relicBottle = document.getElementById('relicBottle');
+            const relicHandprint = document.getElementById('relicHandprint');
+            const bottleIcon = document.getElementById('bottleIcon');
+            const letterContent = document.getElementById('letterContent');
+            const compareBtn = document.getElementById('compareBtn');
+            const dualPrints = document.getElementById('dualPrints');
+
+            const viewedRelics = new Set();
+            let allRelicsViewed = false;
+            let isTransitioning = false;
+            let audioCtx = null;
+
+            function getCtx() {
+                if (!audioCtx) audioCtx = new(window.AudioContext || window.webkitAudioContext)();
+                if (audioCtx.state === 'suspended') audioCtx.resume();
+                return audioCtx;
+            }
+
+            function playSound(type) {
+                try {
+                    const ctx = getCtx();
+                    const now = ctx.currentTime;
+                    const osc = ctx.createOscillator();
+                    const gain = ctx.createGain();
+                    if (type === 'open') {
+                        osc.type = 'sine';
+                        osc.frequency.setValueAtTime(50, now);
+                        osc.frequency.exponentialRampToValueAtTime(18, now + 1.2);
+                        gain.gain.setValueAtTime(0.35, now);
+                        gain.gain.exponentialRampToValueAtTime(0.001, now + 1.5);
+                    } else if (type === 'rustle') {
+                        osc.type = 'triangle';
+                        osc.frequency.setValueAtTime(200, now);
+                        osc.frequency.exponentialRampToValueAtTime(60, now + 0.2);
+                        gain.gain.setValueAtTime(0.15, now);
+                        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.25);
+                    } else if (type === 'bubble') {
+                        osc.type = 'sine';
+                        osc.frequency.setValueAtTime(400, now);
+                        osc.frequency.exponentialRampToValueAtTime(100, now + 0.15);
+                        gain.gain.setValueAtTime(0.15, now);
+                        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.2);
+                    } else if (type === 'heartbeat') {
+                        osc.type = 'sine';
+                        osc.frequency.setValueAtTime(35, now);
+                        osc.frequency.exponentialRampToValueAtTime(12, now + 0.5);
+                        gain.gain.setValueAtTime(0.001, now);
+                        gain.gain.setValueAtTime(0.4, now + 0.03);
+                        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.6);
+                    } else if (type === 'click') {
+                        osc.type = 'sine';
+                        osc.frequency.setValueAtTime(160, now);
+                        osc.frequency.exponentialRampToValueAtTime(28, now + 0.08);
+                        gain.gain.setValueAtTime(0.1, now);
+                        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.12);
+                    }
+                    osc.connect(gain);
+                    gain.connect(ctx.destination);
+                    osc.start(now);
+                    osc.stop(now + 1.6);
+                } catch (e) {}
+            }
+
+            function openDoors() {
+                cabinetDoors.classList.add('open');
+                setTimeout(() => {
+                    playSound('open');
+                    cabinetDoors.classList.remove('visible');
+                }, 1200);
+            }
+
+            relicCards.forEach(card => {
+                card.addEventListener('click', () => {
+                    if (isTransitioning) return;
+                    const isExpanded = card.classList.contains('expanded');
+                    playSound(isExpanded ? 'click' : 'rustle');
+                    if (isExpanded) {
+                        card.classList.remove('expanded');
+                    } else {
+                        card.classList.add('expanded');
+                        viewedRelics.add(card.id);
+                        checkAllRelicsViewed();
+                        card.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+                    }
+                });
+            });
+
+            letterContent.addEventListener('click', (e) => {
+                e.stopPropagation();
+                if (!relicLetter.classList.contains('expanded')) return;
+                letterContent.classList.remove('stitch-glow');
+                void letterContent.offsetWidth;
+                letterContent.classList.add('stitch-glow');
+                playSound('bubble');
+                setTimeout(() => letterContent.classList.remove('stitch-glow'), 1300);
+            });
+
+            bottleIcon.addEventListener('click', (e) => {
+                e.stopPropagation();
+                if (!relicBottle.classList.contains('expanded')) return;
+                bottleIcon.classList.remove('bottle-flash');
+                void bottleIcon.offsetWidth;
+                bottleIcon.classList.add('bottle-flash');
+                playSound('bubble');
+                setTimeout(() => bottleIcon.classList.remove('bottle-flash'), 500);
+            });
+
+            compareBtn.addEventListener('click', (e) => {
+                e.stopPropagation();
+                if (!relicHandprint.classList.contains('expanded')) return;
+                dualPrints.classList.remove('compare-flash');
+                void dualPrints.offsetWidth;
+                dualPrints.classList.add('compare-flash');
+                playSound('heartbeat');
+                setTimeout(() => dualPrints.classList.remove('compare-flash'), 1600);
+                if (window.gameAPI && typeof window.gameAPI.addMemoryFragment === 'function') {
+                    window.gameAPI.addMemoryFragment();
+                }
+                console.log('💠 获得记忆碎片：【牙印·月夜互噬】');
+            });
+
+            function checkAllRelicsViewed() {
+                if (viewedRelics.size >= 4 && !allRelicsViewed) {
+                    allRelicsViewed = true;
+                    transitionHint.classList.add('visible');
+                    if (window.gameAPI && typeof window.gameAPI.addClue === 'function') {
+                        window.gameAPI.addClue('第一世档案·完整');
+                    }
+                }
+            }
+
+            portraitFrame.addEventListener('click', () => {
+                if (!allRelicsViewed) {
+                    playSound('click');
+                    transitionHint.textContent = '— 你还需要查看暗格中的所有遗物 —';
+                    transitionHint.classList.add('visible');
+                    setTimeout(() => {
+                        transitionHint.textContent =
+                            '— 查看完所有遗物后 · 点击画像进入记忆闪回 → —';
+                    }, 2200);
+                    return;
+                }
+                if (isTransitioning) return;
+                isTransitioning = true;
+                playSound('heartbeat');
+                if (window.gameAPI && typeof window.gameAPI.switchToScene === 'function') {
+                    window.gameAPI.switchToScene('scene-6');
+                    if (window.gameAPI.updateState) {
+                        window.gameAPI.updateState({ currentScene: 'scene-6' });
+                    }
+                } else {
+                    const toast = document.createElement('div');
+                    toast.style.cssText =
+                        'position:fixed;inset:0;z-index:9999;display:flex;align-items:center;justify-content:center;background:#0a0a0a;color:#c4a97d;font-family:serif;font-size:1rem;letter-spacing:0.08em;text-align:center;flex-direction:column;gap:0.8rem;opacity:1;transition:opacity 1.2s;';
+                    toast.innerHTML =
+                        '<p>🪞 镜面浮现</p><p style="font-size:0.7rem;opacity:0.5;">正在进入第六章 · 镜中牙印·记忆闪回</p><p style="font-size:0.55rem;opacity:0.3;">Scene-6 加载中…</p>';
+                    document.body.appendChild(toast);
+                    setTimeout(() => { toast.style.opacity = '0';
+                        setTimeout(() => toast.remove(), 1200); }, 2800);
+                }
+            });
+
+            transitionHint.addEventListener('click', () => {
+                if (allRelicsViewed && !isTransitioning) portraitFrame.click();
+            });
+
+            document.addEventListener('keydown', (e) => {
+                if (isTransitioning) return;
+                if ((e.key === ' ' || e.key === 'Enter') && allRelicsViewed && transitionHint.classList
+                    .contains('visible')) {
+                    e.preventDefault();
+                    portraitFrame.click();
+                }
+                if (e.key === 'Escape' && window.gameAPI && typeof window.gameAPI.switchToScene === 'function') {
+                    window.gameAPI.switchToScene('scene-3');
+                }
+            });
+
+            function init() {
+                viewedRelics.clear();
+                allRelicsViewed = false;
+                isTransitioning = false;
+                transitionHint.classList.remove('visible');
+                relicCards.forEach(c => c.classList.remove('expanded'));
+                letterContent.classList.remove('stitch-glow');
+                bottleIcon.classList.remove('bottle-flash');
+                dualPrints.classList.remove('compare-flash');
+                cabinetDoors.classList.remove('open');
+                cabinetDoors.classList.add('visible');
+                void cabinetDoors.offsetWidth;
+                setTimeout(() => openDoors(), 400);
+                if (window.gameAPI && window.gameAPI.getState) {
+                    const state = window.gameAPI.getState();
+                    if (state.collectedClues && state.collectedClues.includes('第一世档案·完整')) {
+                        console.log('📌 线索「第一世档案·完整」已存在');
+                    }
+                }
+            }
+
+            window.scene5API = { init, reset: init, getViewedRelics: () => viewedRelics };
+            init();
+            console.log('✅ 第五章初始化完成 · 衣柜门缓缓打开');
+        })();
+    </script>
+</body>
+</html>

@@ -1,0 +1,1386 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>铜钱与牙印 · 第二章 · 问卷·生日快乐</title>
+    <style>
+        :root {
+            --bg-body: #e8e4dc;
+            --bg-card: #ffffff;
+            --bg-card-warm: #fafaf5;
+            --bg-card-aged: #f5f0e6;
+            --text-main: #2a2520;
+            --text-dim: #5a5550;
+            --text-whisper: #999;
+            --text-blood: #8b0000;
+            --accent-goldred: #d4451e;
+            --accent-blue: #4a90d9;
+            --accent-oldgold: #c4a97d;
+            --progress-blue: #4a90d9;
+            --progress-oldgold: #c4a97d;
+            --progress-blood: #8b0000;
+            --font-serif: 'Noto Serif SC', 'STSong', 'SimSun', 'KaiTi', '华文楷体', 'Georgia', 'Times New Roman', serif;
+            --font-sans: 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans SC', sans-serif;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        html,
+        body {
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            background: var(--bg-body);
+            font-family: var(--font-sans);
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+            user-select: none;
+            -webkit-user-select: none;
+            -webkit-tap-highlight-color: transparent;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: background-color 1.2s ease;
+        }
+
+        body.bg-warm {
+            background-color: #e0d8c8;
+        }
+        body.bg-aged {
+            background-color: #d8ceb8;
+        }
+        body.bg-darkening {
+            background-color: #3a3028;
+            transition: background-color 0.8s ease;
+        }
+
+        .questionnaire-wrapper {
+            width: 92vw;
+            max-width: 620px;
+            background: var(--bg-card);
+            border-radius: 12px;
+            box-shadow: 0 2px 24px rgba(0, 0, 0, 0.10), 0 0 0 1px rgba(0, 0, 0, 0.04);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            position: relative;
+            transition: background-color 1s ease, box-shadow 0.8s ease;
+            z-index: 1;
+            min-height: 420px;
+        }
+        .questionnaire-wrapper.card-warm {
+            background: var(--bg-card-warm);
+        }
+        .questionnaire-wrapper.card-aged {
+            background: var(--bg-card-aged);
+            box-shadow: 0 2px 30px rgba(0, 0, 0, 0.15), 0 0 0 1px rgba(180, 150, 100, 0.2);
+        }
+        .questionnaire-wrapper.card-aged-texture {
+            background: var(--bg-card-aged);
+            background-image:
+                repeating-linear-gradient(0deg,
+                    transparent,
+                    transparent 3px,
+                    rgba(180, 150, 120, 0.03) 3px,
+                    rgba(180, 150, 120, 0.03) 4px);
+        }
+        .questionnaire-wrapper.flash-glitch {
+            animation: cardFlash 0.35s ease-out;
+        }
+        @keyframes cardFlash {
+            0%,
+            100% {
+                background-color: var(--bg-card-aged);
+                filter: brightness(1);
+            }
+            25% {
+                background-color: #faf8f0;
+                filter: brightness(1.06);
+            }
+            50% {
+                background-color: #f0ebe0;
+                filter: brightness(0.94);
+            }
+            75% {
+                background-color: #f8f4ec;
+                filter: brightness(1.03);
+            }
+        }
+
+        .progress-area {
+            padding: 20px 28px 10px;
+            flex-shrink: 0;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            position: relative;
+            z-index: 2;
+        }
+        .progress-top-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .progress-label {
+            font-family: var(--font-serif);
+            font-size: 0.7rem;
+            letter-spacing: 0.08em;
+            color: #aaa;
+            transition: color 0.6s;
+        }
+        .progress-label.ominous {
+            color: #8a7060;
+            font-style: italic;
+        }
+        .progress-label.fear {
+            color: #8b0000;
+            animation: textShake 0.5s ease-in-out;
+        }
+        @keyframes textShake {
+            0%,
+            100% {
+                transform: translateX(0);
+            }
+            20% {
+                transform: translateX(-1px);
+            }
+            40% {
+                transform: translateX(1px);
+            }
+            60% {
+                transform: translateX(-0.5px);
+            }
+            80% {
+                transform: translateX(0.5px);
+            }
+        }
+        .progress-bar-track {
+            width: 100%;
+            height: 4px;
+            background: #e8e4dc;
+            border-radius: 2px;
+            overflow: hidden;
+            position: relative;
+        }
+        .progress-bar-fill {
+            height: 100%;
+            background: var(--progress-blue);
+            border-radius: 2px;
+            transition: width 0.5s cubic-bezier(0.4, 0, 0.2, 1), background-color 0.6s ease;
+            width: 0%;
+        }
+        .progress-bar-fill.color-oldgold {
+            background: var(--progress-oldgold);
+        }
+        .progress-bar-fill.color-blood {
+            background: var(--progress-blood);
+        }
+        .progress-bar-fill.flash-blood {
+            animation: progressBloodFlash 0.35s ease-out;
+        }
+        @keyframes progressBloodFlash {
+            0%,
+            100% {
+                background: var(--progress-blue);
+            }
+            40% {
+                background: #8b0000;
+            }
+            75% {
+                background: #6a2020;
+            }
+        }
+        .progress-bar-fill.rewind-brief {
+            animation: progressRewind 0.5s ease-in-out;
+        }
+        @keyframes progressRewind {
+            0% {
+                width: 60%;
+            }
+            35% {
+                width: 38%;
+            }
+            70% {
+                width: 42%;
+            }
+            100% {
+                width: 60%;
+            }
+        }
+
+        .question-area {
+            padding: 16px 28px 28px;
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+            position: relative;
+            z-index: 2;
+            min-height: 280px;
+            transition: opacity 0.5s ease;
+        }
+        .question-area.fading {
+            opacity: 0;
+            pointer-events: none;
+        }
+        .question-title {
+            font-family: var(--font-serif);
+            font-size: 1.1rem;
+            color: var(--text-main);
+            letter-spacing: 0.04em;
+            line-height: 1.5;
+            font-weight: 500;
+            margin-bottom: 2px;
+        }
+        .question-subtitle {
+            font-family: var(--font-sans);
+            font-size: 0.72rem;
+            color: #aaa;
+            letter-spacing: 0.03em;
+            margin-top: -8px;
+            margin-bottom: 4px;
+            font-style: italic;
+        }
+        .options-list {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+        .option-item {
+            display: flex;
+            align-items: flex-start;
+            gap: 10px;
+            padding: 12px 14px;
+            border-radius: 8px;
+            border: 1.5px solid #e0dcd4;
+            cursor: pointer;
+            transition: all 0.25s ease;
+            background: #fafaf8;
+            position: relative;
+            flex-wrap: wrap;
+        }
+        .option-item:hover {
+            border-color: #c4b898;
+            background: #f8f5ef;
+            box-shadow: 0 1px 6px rgba(0, 0, 0, 0.04);
+        }
+        .option-item.selected {
+            border-color: #4a90d9;
+            background: #f0f4fa;
+            box-shadow: 0 1px 8px rgba(74, 144, 217, 0.12);
+        }
+        .option-item.dimmed {
+            opacity: 0.45;
+            pointer-events: none;
+            border-color: #e8e4dc;
+            background: #fafaf8;
+        }
+        .option-radio {
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            border: 2px solid #ccc;
+            flex-shrink: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.25s;
+            margin-top: 1px;
+        }
+        .option-item.selected .option-radio {
+            border-color: #4a90d9;
+            background: #4a90d9;
+        }
+        .option-item.selected .option-radio::after {
+            content: '';
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            background: #fff;
+        }
+        .option-text {
+            flex: 1;
+            font-family: var(--font-sans);
+            font-size: 0.9rem;
+            color: var(--text-main);
+            letter-spacing: 0.03em;
+            line-height: 1.4;
+        }
+        .option-inner-thought {
+            width: 100%;
+            font-family: var(--font-serif);
+            font-size: 0.72rem;
+            color: #888;
+            font-style: italic;
+            letter-spacing: 0.03em;
+            padding-left: 30px;
+            margin-top: 2px;
+            opacity: 0;
+            max-height: 0;
+            overflow: hidden;
+            transition: all 0.4s ease;
+        }
+        .option-item.selected .option-inner-thought {
+            opacity: 1;
+            max-height: 60px;
+        }
+        .option-item .option-inner-thought::before {
+            content: '「';
+        }
+        .option-item .option-inner-thought::after {
+            content: '」';
+        }
+
+        .os-whisper-area {
+            position: relative;
+            min-height: 20px;
+            margin-top: 8px;
+            text-align: center;
+            z-index: 3;
+        }
+        .os-whisper-text {
+            font-family: var(--font-serif);
+            font-size: 0.72rem;
+            color: #999;
+            font-style: italic;
+            letter-spacing: 0.04em;
+            opacity: 0;
+            transition: opacity 1.5s ease;
+            line-height: 1.6;
+            pointer-events: none;
+            padding: 0 8px;
+        }
+        .os-whisper-text.visible {
+            opacity: 1;
+        }
+        .os-whisper-text.fading-out {
+            opacity: 0;
+            transition: opacity 1.2s ease;
+        }
+        .os-whisper-text.blood-insert {
+            color: #8b0000;
+            font-style: normal;
+            font-size: 0.74rem;
+            animation: bloodShiver 0.6s ease-in-out infinite;
+            opacity: 1;
+        }
+        @keyframes bloodShiver {
+            0%,
+            100% {
+                transform: translateX(0);
+            }
+            15% {
+                transform: translateX(-1.5px);
+            }
+            30% {
+                transform: translateX(1.5px);
+            }
+            45% {
+                transform: translateX(-1px);
+            }
+            60% {
+                transform: translateX(1px);
+            }
+            75% {
+                transform: translateX(-0.5px);
+            }
+            90% {
+                transform: translateX(0.5px);
+            }
+        }
+
+        .next-btn-container {
+            text-align: center;
+            margin-top: 8px;
+            z-index: 11;
+            min-height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+        }
+        .next-btn {
+            font-family: var(--font-serif);
+            font-size: 0.85rem;
+            letter-spacing: 0.06em;
+            color: #5a5550;
+            background: transparent;
+            border: 1px solid #d0ccc4;
+            padding: 8px 22px;
+            cursor: pointer;
+            border-radius: 4px;
+            transition: all 0.4s;
+            opacity: 0;
+            pointer-events: none;
+        }
+        .next-btn.visible {
+            opacity: 1;
+            pointer-events: auto;
+        }
+        .next-btn:hover {
+            border-color: #4a90d9;
+            color: #4a90d9;
+            box-shadow: 0 0 10px rgba(74, 144, 217, 0.1);
+        }
+
+        .q4-overlay {
+            position: absolute;
+            inset: 0;
+            z-index: 10;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            pointer-events: none;
+            opacity: 0;
+            transition: opacity 0.6s;
+            background: rgba(255, 255, 255, 0.85);
+        }
+        .q4-overlay.active {
+            opacity: 1;
+            pointer-events: auto;
+        }
+        .q4-center-text {
+            font-family: var(--font-serif);
+            font-size: 1rem;
+            letter-spacing: 0.06em;
+            color: #3a3028;
+            text-align: center;
+            line-height: 1.7;
+            padding: 2rem;
+            transition: all 0.5s;
+            position: relative;
+        }
+        .q4-center-text.strikethrough {
+            text-decoration: line-through;
+            color: #8a7a6e;
+            text-decoration-color: #8b0000;
+            text-decoration-thickness: 2px;
+            animation: strikeThroughAnim 0.6s ease-out;
+        }
+        @keyframes strikeThroughAnim {
+            0% {
+                text-decoration-color: transparent;
+                text-decoration-thickness: 0px;
+            }
+            40% {
+                text-decoration-color: transparent;
+            }
+            100% {
+                text-decoration-color: #8b0000;
+                text-decoration-thickness: 2px;
+            }
+        }
+        .q4-follow-text {
+            font-family: var(--font-serif);
+            font-size: 0.9rem;
+            letter-spacing: 0.05em;
+            color: #6a6058;
+            text-align: center;
+            margin-top: 1rem;
+            opacity: 0;
+            transition: opacity 0.5s;
+        }
+        .q4-follow-text.visible {
+            opacity: 1;
+        }
+
+        .q5-overlay {
+            position: absolute;
+            inset: 0;
+            z-index: 10;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            pointer-events: none;
+            opacity: 0;
+            transition: opacity 0.8s;
+            background: rgba(255, 255, 255, 0.9);
+            gap: 0.5rem;
+            padding: 2rem;
+        }
+        .q5-overlay.active {
+            opacity: 1;
+            pointer-events: auto;
+        }
+        .q5-line {
+            font-family: var(--font-serif);
+            font-size: 0.95rem;
+            letter-spacing: 0.06em;
+            color: #3a3028;
+            text-align: center;
+            line-height: 1.8;
+            opacity: 0;
+            transition: opacity 0.7s;
+        }
+        .q5-line.visible {
+            opacity: 1;
+        }
+        .q5-line.blood {
+            color: #8b0000;
+            font-weight: 500;
+        }
+
+        .blackout-overlay {
+            position: fixed;
+            inset: 0;
+            z-index: 100;
+            pointer-events: none;
+            opacity: 0;
+            transition: opacity 0.4s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: transparent;
+        }
+        .blackout-overlay.active {
+            opacity: 1;
+            pointer-events: auto;
+        }
+        .blackout-inner {
+            position: absolute;
+            inset: 0;
+            background: transparent;
+            box-shadow: inset 0 0 0 0 rgba(0, 0, 0, 0);
+            transition: box-shadow 2s cubic-bezier(0.4, 0, 0.6, 1);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .blackout-overlay.active .blackout-inner {
+            box-shadow: inset 0 0 450px 350px rgba(0, 0, 0, 1);
+        }
+        .blackout-center-text {
+            font-family: var(--font-serif);
+            font-size: 0.85rem;
+            letter-spacing: 0.08em;
+            color: rgba(255, 255, 255, 0.7);
+            text-align: center;
+            z-index: 2;
+            opacity: 0;
+            transition: opacity 1s 0.8s;
+            pointer-events: none;
+        }
+        .blackout-overlay.active .blackout-center-text {
+            opacity: 1;
+        }
+
+        .questionnaire-header {
+            padding: 22px 28px 8px;
+            border-bottom: 1px solid #eee;
+            flex-shrink: 0;
+            position: relative;
+            z-index: 2;
+        }
+        .questionnaire-header h1 {
+            font-family: var(--font-serif);
+            font-size: 1.25rem;
+            color: var(--text-main);
+            letter-spacing: 0.05em;
+            font-weight: 500;
+            margin: 0;
+        }
+        .questionnaire-header .subtitle {
+            font-family: var(--font-sans);
+            font-size: 0.72rem;
+            color: #aaa;
+            letter-spacing: 0.04em;
+            margin-top: 2px;
+            font-style: italic;
+        }
+
+        @media (max-width: 768px) {
+            .questionnaire-wrapper {
+                width: 95vw;
+                max-width: 95vw;
+                border-radius: 8px;
+                min-height: 360px;
+            }
+            .questionnaire-header {
+                padding: 16px 18px 6px;
+            }
+            .questionnaire-header h1 {
+                font-size: 1.05rem;
+            }
+            .questionnaire-header .subtitle {
+                font-size: 0.65rem;
+            }
+            .progress-area {
+                padding: 14px 18px 8px;
+            }
+            .question-area {
+                padding: 12px 18px 20px;
+                gap: 10px;
+                min-height: 240px;
+            }
+            .question-title {
+                font-size: 0.92rem;
+            }
+            .option-item {
+                padding: 10px 12px;
+                gap: 8px;
+                border-radius: 6px;
+            }
+            .option-text {
+                font-size: 0.78rem;
+            }
+            .option-inner-thought {
+                font-size: 0.65rem;
+                padding-left: 26px;
+            }
+            .os-whisper-text {
+                font-size: 0.65rem;
+            }
+            .q4-center-text {
+                font-size: 0.82rem;
+                padding: 1.2rem;
+            }
+            .q5-line {
+                font-size: 0.78rem;
+            }
+            .next-btn {
+                font-size: 0.75rem;
+                padding: 7px 16px;
+            }
+            .blackout-center-text {
+                font-size: 0.7rem;
+            }
+        }
+        @media (max-width: 480px) {
+            .questionnaire-wrapper {
+                width: 98vw;
+                border-radius: 4px;
+                min-height: 320px;
+            }
+            .questionnaire-header {
+                padding: 12px 14px 4px;
+            }
+            .questionnaire-header h1 {
+                font-size: 0.9rem;
+            }
+            .progress-area {
+                padding: 10px 14px 6px;
+            }
+            .question-area {
+                padding: 10px 14px 16px;
+                gap: 7px;
+                min-height: 200px;
+            }
+            .question-title {
+                font-size: 0.8rem;
+            }
+            .option-item {
+                padding: 8px 10px;
+                gap: 6px;
+            }
+            .option-text {
+                font-size: 0.7rem;
+            }
+            .option-radio {
+                width: 16px;
+                height: 16px;
+            }
+            .option-inner-thought {
+                font-size: 0.6rem;
+                padding-left: 22px;
+            }
+            .os-whisper-text {
+                font-size: 0.6rem;
+            }
+            .q4-center-text {
+                font-size: 0.7rem;
+                padding: 1rem;
+            }
+            .q5-line {
+                font-size: 0.68rem;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="questionnaire-wrapper" id="questionnaireCard">
+        <div class="questionnaire-header">
+            <h1>林煦的生日策划问卷</h1>
+            <p class="subtitle">填完我就知道送你什么了。——小景哥</p>
+        </div>
+
+        <div class="progress-area">
+            <div class="progress-top-row">
+                <span class="progress-label" id="progressLabel"></span>
+                <span style="font-size:0.65rem;color:#bbb;" id="progressFraction">0/5</span>
+            </div>
+            <div class="progress-bar-track">
+                <div class="progress-bar-fill" id="progressBarFill"></div>
+            </div>
+        </div>
+
+        <div class="question-area" id="questionArea"></div>
+
+        <div class="os-whisper-area" id="osWhisperArea">
+            <p class="os-whisper-text" id="osWhisperText"></p>
+        </div>
+
+        <div class="next-btn-container">
+            <button class="next-btn" id="nextBtn">下一题</button>
+        </div>
+
+        <div class="q4-overlay" id="q4Overlay">
+            <div style="text-align:center;">
+                <p class="q4-center-text" id="q4CenterText"></p>
+                <p class="q4-follow-text" id="q4FollowText"></p>
+            </div>
+        </div>
+
+        <div class="q5-overlay" id="q5Overlay"></div>
+    </div>
+
+    <div class="blackout-overlay" id="blackoutOverlay">
+        <div class="blackout-inner">
+            <p class="blackout-center-text" id="blackoutCenterText">他每年都给你过生日。今年不一样。</p>
+        </div>
+    </div>
+
+    <script>
+        (function() {
+            const questionnaireCard = document.getElementById('questionnaireCard');
+            const questionArea = document.getElementById('questionArea');
+            const osWhisperArea = document.getElementById('osWhisperArea');
+            const osWhisperText = document.getElementById('osWhisperText');
+            const nextBtn = document.getElementById('nextBtn');
+            const progressBarFill = document.getElementById('progressBarFill');
+            const progressLabel = document.getElementById('progressLabel');
+            const progressFraction = document.getElementById('progressFraction');
+            const q4Overlay = document.getElementById('q4Overlay');
+            const q4CenterText = document.getElementById('q4CenterText');
+            const q4FollowText = document.getElementById('q4FollowText');
+            const q5Overlay = document.getElementById('q5Overlay');
+            const blackoutOverlay = document.getElementById('blackoutOverlay');
+            const blackoutCenterText = document.getElementById('blackoutCenterText');
+            const bodyEl = document.body;
+
+            let currentQuestion = 1;
+            let selectedOption = null;
+            let isTransitioning = false;
+            let whisperTimer = null;
+            const totalQuestions = 5;
+
+            let audioCtx = null;
+            function getAudioCtx() {
+                if (!audioCtx) audioCtx = new(window.AudioContext || window.webkitAudioContext)();
+                if (audioCtx.state === 'suspended') audioCtx.resume();
+                return audioCtx;
+            }
+
+            function playHeartbeat(volume = 0.06, count = 2) {
+                try {
+                    const ctx = getAudioCtx();
+                    const now = ctx.currentTime;
+                    for (let i = 0; i < count; i++) {
+                        const t = now + i * 0.7;
+                        const osc = ctx.createOscillator();
+                        const gain = ctx.createGain();
+                        osc.type = 'sine';
+                        osc.frequency.setValueAtTime(50, t);
+                        osc.frequency.exponentialRampToValueAtTime(22, t + 0.38);
+                        gain.gain.setValueAtTime(0.001, t);
+                        gain.gain.setValueAtTime(volume, t + 0.04);
+                        gain.gain.exponentialRampToValueAtTime(0.001, t + 0.45);
+                        osc.connect(gain);
+                        gain.connect(ctx.destination);
+                        osc.start(t);
+                        osc.stop(t + 0.45);
+                    }
+                } catch (e) {}
+            }
+
+            function playHeartSkip() {
+                try {
+                    const ctx = getAudioCtx();
+                    const now = ctx.currentTime;
+                    const osc = ctx.createOscillator();
+                    const gain = ctx.createGain();
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(30, now);
+                    osc.frequency.exponentialRampToValueAtTime(8, now + 0.5);
+                    gain.gain.setValueAtTime(0.001, now);
+                    gain.gain.setValueAtTime(0.2, now + 0.03);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.55);
+                    osc.connect(gain);
+                    gain.connect(ctx.destination);
+                    osc.start(now);
+                    osc.stop(now + 0.55);
+                } catch (e) {}
+            }
+
+            function playTypewriterClick() {
+                try {
+                    const ctx = getAudioCtx();
+                    const now = ctx.currentTime;
+                    const osc = ctx.createOscillator();
+                    const gain = ctx.createGain();
+                    osc.type = 'square';
+                    osc.frequency.setValueAtTime(600, now);
+                    osc.frequency.exponentialRampToValueAtTime(200, now + 0.04);
+                    gain.gain.setValueAtTime(0.08, now);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.05);
+                    osc.connect(gain);
+                    gain.connect(ctx.destination);
+                    osc.start(now);
+                    osc.stop(now + 0.05);
+                } catch (e) {}
+            }
+
+            function playDoorClick() {
+                try {
+                    const ctx = getAudioCtx();
+                    const now = ctx.currentTime;
+                    const osc = ctx.createOscillator();
+                    const gain = ctx.createGain();
+                    osc.type = 'square';
+                    osc.frequency.setValueAtTime(300, now);
+                    osc.frequency.setValueAtTime(100, now + 0.08);
+                    gain.gain.setValueAtTime(0.15, now);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.12);
+                    osc.connect(gain);
+                    gain.connect(ctx.destination);
+                    osc.start(now);
+                    osc.stop(now + 0.12);
+                } catch (e) {}
+            }
+
+            function playClickSound() {
+                try {
+                    const ctx = getAudioCtx();
+                    const now = ctx.currentTime;
+                    const osc = ctx.createOscillator();
+                    const gain = ctx.createGain();
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(220, now);
+                    osc.frequency.exponentialRampToValueAtTime(40, now + 0.12);
+                    gain.gain.setValueAtTime(0.18, now);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.18);
+                    osc.connect(gain);
+                    gain.connect(ctx.destination);
+                    osc.start(now);
+                    osc.stop(now + 0.18);
+                } catch (e) {}
+            }
+
+            function clearWhisperTimer() {
+                if (whisperTimer) clearTimeout(whisperTimer);
+                whisperTimer = null;
+            }
+
+            function resetOsWhisper() {
+                clearWhisperTimer();
+                osWhisperText.classList.remove('visible', 'fading-out', 'blood-insert');
+                osWhisperText.textContent = '';
+                osWhisperArea.style.minHeight = '20px';
+            }
+
+            function showOsWhisper(text, duration = 3000, isBlood = false) {
+                resetOsWhisper();
+                osWhisperText.textContent = text;
+                if (isBlood) {
+                    osWhisperText.classList.add('blood-insert');
+                    osWhisperText.classList.add('visible');
+                    osWhisperArea.style.minHeight = '50px';
+                } else {
+                    osWhisperText.classList.remove('blood-insert');
+                    osWhisperText.classList.add('visible');
+                    osWhisperArea.style.minHeight = '40px';
+                    clearWhisperTimer();
+                    whisperTimer = setTimeout(() => {
+                        osWhisperText.classList.add('fading-out');
+                        whisperTimer = setTimeout(() => {
+                            osWhisperText.classList.remove('visible', 'fading-out');
+                            osWhisperText.textContent = '';
+                            osWhisperArea.style.minHeight = '20px';
+                        }, 1300);
+                    }, duration);
+                }
+            }
+
+            function updateProgressBar(questionNum) {
+                const pct = (questionNum / totalQuestions) * 100;
+                progressBarFill.style.width = pct + '%';
+                progressFraction.textContent = questionNum + '/' + totalQuestions;
+                progressBarFill.classList.remove('color-oldgold', 'color-blood', 'flash-blood', 'rewind-brief');
+                if (questionNum >= 5) {
+                    progressBarFill.classList.add('color-blood');
+                } else if (questionNum >= 3) {
+                    progressBarFill.classList.add('color-oldgold');
+                }
+            }
+
+            function updateProgressLabel(questionNum) {
+                progressLabel.classList.remove('ominous', 'fear');
+                switch (questionNum) {
+                    case 1:
+                        progressLabel.textContent = '';
+                        break;
+                    case 2:
+                        progressLabel.textContent = '第2/5题';
+                        progressLabel.classList.add('ominous');
+                        break;
+                    case 3:
+                        progressLabel.textContent = '你在发抖吗';
+                        progressLabel.classList.add('ominous');
+                        break;
+                    case 4:
+                        progressLabel.textContent = '别怕';
+                        progressLabel.classList.add('ominous');
+                        break;
+                    case 5:
+                        progressLabel.textContent = '最后一次了';
+                        progressLabel.classList.add('fear');
+                        break;
+                    default:
+                        progressLabel.textContent = '';
+                }
+            }
+
+            function showNextBtn() {
+                nextBtn.classList.add('visible');
+            }
+
+            function hideNextBtn() {
+                nextBtn.classList.remove('visible');
+            }
+
+            function renderQuestion(qNum) {
+                questionArea.classList.add('fading');
+                resetOsWhisper();
+                hideNextBtn();
+                selectedOption = null;
+                q4Overlay.classList.remove('active');
+                q5Overlay.classList.remove('active');
+                q4CenterText.textContent = '';
+                q4FollowText.textContent = '';
+                q4FollowText.classList.remove('visible');
+                q4CenterText.classList.remove('strikethrough');
+
+                updateProgressBar(qNum);
+                updateProgressLabel(qNum);
+
+                questionnaireCard.classList.remove('card-warm', 'card-aged', 'card-aged-texture', 'flash-glitch');
+                bodyEl.classList.remove('bg-warm', 'bg-aged', 'bg-darkening');
+                if (qNum >= 3) {
+                    questionnaireCard.classList.add('card-aged');
+                    bodyEl.classList.add('bg-aged');
+                }
+                if (qNum >= 4) {
+                    questionnaireCard.classList.add('card-aged-texture');
+                }
+
+                setTimeout(() => {
+                    questionArea.innerHTML = '';
+                    switch (qNum) {
+                        case 1:
+                            renderQuestion1();
+                            break;
+                        case 2:
+                            renderQuestion2();
+                            break;
+                        case 3:
+                            renderQuestion3();
+                            break;
+                        case 4:
+                            renderQuestion4();
+                            break;
+                        case 5:
+                            renderQuestion5();
+                            break;
+                    }
+                    questionArea.classList.remove('fading');
+                }, 400);
+            }
+
+            function createOptionItem(letter, text, innerThought) {
+                const div = document.createElement('div');
+                div.classList.add('option-item');
+                div.dataset.letter = letter;
+                div.innerHTML = `
+                    <div class="option-radio"></div>
+                    <span class="option-text">${letter}. ${text}</span>
+                    ${innerThought ? `<span class="option-inner-thought">${innerThought}</span>` : ''}
+                `;
+                div.addEventListener('click', () => selectOption(div, letter));
+                return div;
+            }
+
+            function selectOption(itemEl, letter) {
+                if (isTransitioning) return;
+                if (selectedOption === letter) return;
+                playClickSound();
+                questionArea.querySelectorAll('.option-item').forEach(el => {
+                    el.classList.remove('selected');
+                    el.classList.add('dimmed');
+                });
+                itemEl.classList.add('selected');
+                itemEl.classList.remove('dimmed');
+                selectedOption = letter;
+                handleOptionSelected(currentQuestion, letter);
+            }
+
+            function handleOptionSelected(qNum, letter) {
+                switch (qNum) {
+                    case 1:
+                        handleQ1Selection(letter);
+                        break;
+                    case 2:
+                        handleQ2Selection(letter);
+                        break;
+                    case 3:
+                        handleQ3Selection(letter);
+                        break;
+                    case 4:
+                        handleQ4Selection(letter);
+                        break;
+                    case 5:
+                        handleQ5Selection(letter);
+                        break;
+                }
+            }
+
+            function renderQuestion1() {
+                questionArea.innerHTML = `<p class="question-title">1. 你最近最喜欢的颜色？</p><div class="options-list" id="q1Options"></div>`;
+                const opts = [
+                    { l: 'A', t: '红色', os: '新买那双球鞋是红的，帅炸了。' },
+                    { l: 'B', t: '蓝色', os: '就天空那种蓝，看着舒服。' },
+                    { l: 'C', t: '绿色', os: '学校那个丑校服的颜色，算了吧。' },
+                    { l: 'D', t: '黑色', os: '耐脏，我妈的最爱。' },
+                ];
+                const container = document.getElementById('q1Options');
+                opts.forEach(o => container.appendChild(createOptionItem(o.l, o.t, o.os)));
+            }
+
+            function handleQ1Selection(letter) {
+                const whispers = {
+                    'A': '红色。你也喜欢红色。那晚海面上全是红色的——怪鱼的鳞光把整片海染成了红的，像落日融进了水里。不对。不是落日。是你眉心的朱砂。',
+                    'B': '蓝色。你上一世穿过的——白衬衫蓝裙子。维港防波堤下面的海水也是蓝色。我抱着你的时候，你的嘴唇是蓝色的。',
+                    'C': '绿色。广府老宅那棵榕树的气根，千条万条垂下来。你从那里跑过，衣角沾了青苔。',
+                    'D': '黑色。沉船那晚的天是黑的，海底也是黑的。你在黑暗里把药丸塞进我嘴里。我看不见你的脸。',
+                };
+                showOsWhisper(whispers[letter] || '', 3000, false);
+                playHeartbeat(0.06, 2);
+                showNextBtn();
+            }
+
+            function renderQuestion2() {
+                questionArea.innerHTML = `<p class="question-title">2. 你最想收到什么类型的生日礼物？</p><div class="options-list" id="q2Options"></div>`;
+                const opts = [
+                    { l: 'A', t: '实用的（衣服、鞋、电子产品）', os: '最近耳机坏了，想要个新的。' },
+                    { l: 'B', t: '有纪念意义的（定制的、手写的）', os: '这种东西比较走心。' },
+                    { l: 'C', t: '惊喜——什么都行，你挑的我都喜欢', os: '懒得想，让他自己琢磨去。' },
+                    { l: 'D', t: '吃的', os: '他做饭太好吃了，希望他生日当天别让我吃食堂。' },
+                ];
+                const container = document.getElementById('q2Options');
+                opts.forEach(o => container.appendChild(createOptionItem(o.l, o.t, o.os)));
+            }
+
+            function handleQ2Selection(letter) {
+                const whispers = {
+                    'A': '实用的。吉林那年冬天太冷了。他穿着打满补丁的灰布棉袄，手指冻得通红还在拉风箱。我给他买了一双棉鞋，他不舍得穿，藏在铺子里的铁砧底下。后来收尸的时候，那双鞋还是新的。',
+                    'B': '有纪念意义的。我给过很多——铜钱、钢笔、银杏叶、Swatch塑料表。每一件东西都还在。只是人不在。',
+                    'C': '你挑的我都喜欢。这句话他也说过。在陇东的土炕上，煤油灯灭了之后，他说"你叫什么名字又有什么要紧"。他什么都不要。连我给他的肉——他都不肯吃。',
+                    'D': '吃的。广府白粥、酸菜白肉、鸡蛋仔、芝麻球。你每一世的口味都没变过。不爱吃姜，嗜甜。我怕你饿，又怕你吃了别人做的东西。那些东西里没有我。',
+                };
+                showOsWhisper(whispers[letter] || '', 5000, false);
+                playHeartbeat(0.07, 2);
+                questionnaireCard.classList.add('card-warm');
+                bodyEl.classList.add('bg-warm');
+                progressBarFill.classList.add('flash-blood');
+                setTimeout(() => progressBarFill.classList.remove('flash-blood'), 400);
+                showNextBtn();
+            }
+
+            function renderQuestion3() {
+                questionArea.innerHTML = `<p class="question-title">3. 哪种情况会让你觉得"失去"了某个人？</p><div class="options-list" id="q3Options"></div>`;
+                const opts = [
+                    { l: 'A', t: '他搬走了，不再联系。', os: '这挺正常的吧，毕业以后都这样。' },
+                    { l: 'B', t: '他去世了——我是说，真的不在了。', os: '这题怎么突然这么沉重？……但我确实想过。万一我妈哪天不在了。万一他哪天不在了。' },
+                    { l: 'C', t: '他还在，但变成了你不认识的样子。', os: '比如性格大变，或者做了什么让我无法接受的事。这种事更可怕。' },
+                    { l: 'D', t: '我从来没有真正认识过他——所以也不算失去。', os: '这选项什么意思？谁出的题？景铭你脑子没问题吧。' },
+                ];
+                const container = document.getElementById('q3Options');
+                opts.forEach(o => container.appendChild(createOptionItem(o.l, o.t, o.os)));
+            }
+
+            function handleQ3Selection(letter) {
+                const whispers = {
+                    'B': '他死在我怀里。四次。第一次在海底，他浑身冰冷，嘴唇微张，像还有什么话要说。第二次在吉林的雪地里，刺刀捅穿了他的身体，他说"是你"。第三次在陇东的土炕上，他说"傻"。第四次——第四次是我动的手。她的身体很轻，比前三世都轻。',
+                    'C': '我找到他的时候，他从来都不认识我。赵冬生问我"你是不是认错人了"。陈满仓以为我是逃荒来的外乡人。姚乐怡叫我阿明，但她从来不知道阿明是谁。他们都还在，但他们都不认识我。这种失去，我经历了四次。',
+                    'A': '他搬走了，不再联系。你以为只是搬走——可对我来说，每一次他"搬走"，都是从这个世界上彻底消失。不留地址，不留痕迹，只留我。',
+                    'D': '从来没有真正认识过他。你说得对。你从来不认识我。但每一次你都会重新走向我——像被同一根线牵着。你不知道我是谁，但你的身体记得。',
+                };
+                questionnaireCard.classList.add('flash-glitch');
+                setTimeout(() => questionnaireCard.classList.remove('flash-glitch'), 400);
+                progressBarFill.classList.add('rewind-brief');
+                setTimeout(() => progressBarFill.classList.remove('rewind-brief'), 550);
+                questionnaireCard.classList.add('card-aged-texture');
+                bodyEl.classList.add('bg-aged');
+                showOsWhisper(whispers[letter] || '', 6000, true);
+                playHeartbeat(0.09, 3);
+                showNextBtn();
+            }
+
+            function renderQuestion4() {
+                questionArea.innerHTML = `
+                    <p class="question-title">4. 你觉得哪种死亡最痛苦？</p>
+                    <p class="question-subtitle">别多想，就是随便问问。</p>
+                    <div class="options-list" id="q4Options"></div>
+                `;
+                const opts = [
+                    { l: 'A', t: '溺水——窒息而死。', os: '这什么鬼问题？生日问卷问这个？景铭你认真的？' },
+                    { l: 'B', t: '失血过多——慢慢变冷。', os: '我鸡皮疙瘩起来了。这真的是生日问卷吗。' },
+                    { l: 'C', t: '饿死——漫长的消耗。', os: '我想到历史书上那些饥荒照片。别让我想这个。' },
+                    { l: 'D', t: '在不知道发生了什么的情况下突然死去。', os: '这个……可能反而没那么痛苦？但更恐怖。像林家明——等等，林家明是谁？我怎么想到这个名字的？' },
+                ];
+                const container = document.getElementById('q4Options');
+                opts.forEach(o => container.appendChild(createOptionItem(o.l, o.t, o.os)));
+            }
+
+            async function handleQ4Selection(letter) {
+                isTransitioning = true;
+                hideNextBtn();
+                resetOsWhisper();
+
+                await new Promise(r => setTimeout(r, 500));
+                questionArea.querySelectorAll('.option-item').forEach(el => {
+                    el.style.transition = 'opacity 0.5s, transform 0.5s';
+                    el.style.opacity = '0';
+                    el.style.transform = 'translateY(-8px)';
+                });
+                await new Promise(r => setTimeout(r, 600));
+                questionArea.innerHTML = '<p class="question-title" style="text-align:center;opacity:0.4;">……</p>';
+                await new Promise(r => setTimeout(r, 2000));
+
+                q4Overlay.classList.add('active');
+                q4CenterText.textContent = '';
+                q4FollowText.textContent = '';
+                q4FollowText.classList.remove('visible');
+                q4CenterText.classList.remove('strikethrough');
+
+                const fullText = '不用怕。我只是想知道——如果有一天我必须对你做同样的事，哪一种你会不那么痛。';
+                await typeTextToElement(q4CenterText, fullText, 55);
+
+                await new Promise(r => setTimeout(r, 1500));
+                q4CenterText.classList.add('strikethrough');
+                playHeartSkip();
+
+                await new Promise(r => setTimeout(r, 1200));
+                q4FollowText.textContent = '开玩笑的。下一题。';
+                q4FollowText.classList.add('visible');
+
+                await new Promise(r => setTimeout(r, 800));
+                showNextBtn();
+                isTransitioning = false;
+            }
+
+            async function typeTextToElement(el, text, speed) {
+                el.textContent = '';
+                for (let i = 0; i < text.length; i++) {
+                    el.textContent += text[i];
+                    playTypewriterClick();
+                    await new Promise(r => setTimeout(r, speed + Math.random() * 30));
+                }
+            }
+
+            function renderQuestion5() {
+                questionArea.innerHTML = `
+                    <p class="question-title">5. 你觉得，我为什么每年都给你策划生日？</p>
+                    <div class="options-list" id="q5Options"></div>
+                `;
+                const opts = [
+                    { l: 'A', t: '因为你是我最好的朋友。', os: '这是事实。他对我比任何人都好。' },
+                    { l: 'B', t: '因为你习惯了照顾我，从小就这样。', os: '可能他自己都没意识到，他对我的好已经成了习惯。' },
+                    { l: 'C', t: '因为你在通过我……怀念另一个人？', os: '我打这个选项的时候手指在抖。我不想选这个，但我不知道为什么就是想选。' },
+                    { l: 'D', t: '因为你害怕失去我。', os: '他确实怕。每次我生病他都紧张得不行。但这份紧张是不是太过了？好像我下一秒就会消失一样。' },
+                ];
+                const container = document.getElementById('q5Options');
+                opts.forEach(o => container.appendChild(createOptionItem(o.l, o.t, o.os)));
+            }
+
+            async function handleQ5Selection(letter) {
+                isTransitioning = true;
+                hideNextBtn();
+                resetOsWhisper();
+                questionArea.querySelectorAll('.option-item').forEach(el => el.style.pointerEvents = 'none');
+
+                progressBarFill.classList.add('color-blood');
+                updateProgressBar(5);
+                updateProgressLabel(5);
+                questionnaireCard.classList.add('card-aged-texture');
+                bodyEl.classList.add('bg-darkening');
+
+                if (letter === 'C' || letter === 'D') {
+                    await playQ5FullEnding();
+                } else {
+                    await playQ5GentleEnding();
+                }
+            }
+
+            async function playQ5FullEnding() {
+                q5Overlay.innerHTML = '';
+                q5Overlay.classList.add('active');
+                const lines = [
+                    { text: '对。', cls: 'q5-line blood', delay: 800 },
+                    { text: '你叫过很多名字。赵冬生。陈满仓。姚乐怡。林煦。', cls: 'q5-line', delay: 1800 },
+                    { text: '你总是不记得我。', cls: 'q5-line', delay: 1400 },
+                    { text: '但每次你都会重新走向我。', cls: 'q5-line', delay: 1600 },
+                    { text: '而我也会重新爱你。',
+                        cls: 'q5-line', delay: 3000 },
+                    { text: '这一次也一样。你已经走向我了。', cls: 'q5-line blood', delay: 2000 },
+                    { text: '所以——', cls: 'q5-line', delay: 1500 },
+                    { text: '希望你喜欢今年的生日礼物。', cls: 'q5-line', delay: 1800 },
+                    { text: '门锁好了。我们开始吧。你的房间里有几样东西，你应该看看。', cls: 'q5-line blood', delay: 2500 },
+                ];
+                for (const line of lines) {
+                    const p = document.createElement('p');
+                    p.classList.add('q5-line');
+                    if (line.cls.includes('blood')) p.classList.add('blood');
+                    p.textContent = line.text;
+                    q5Overlay.appendChild(p);
+                    playHeartbeat(0.06, 1);
+                    await new Promise(r => setTimeout(r, 300));
+                    p.classList.add('visible');
+                    await new Promise(r => setTimeout(r, line.delay));
+                }
+                await new Promise(r => setTimeout(r, 2000));
+                triggerBlackoutTransition();
+            }
+
+            async function playQ5GentleEnding() {
+                q5Overlay.innerHTML = '';
+                q5Overlay.classList.add('active');
+                const lines = [
+                    { text: '谢谢。', cls: 'q5-line', delay: 1200 },
+                    { text: '你真的觉得我只是最好的朋友？还是你在害怕——如果你选了另外两个选项，有些事情就再也回不到从前了？',
+                        cls: 'q5-line', delay: 2800 },
+                    { text: '没关系。不急。', cls: 'q5-line', delay: 1800 },
+                    { text: '去看看你的房间吧。我给你准备了几样东西。', cls: 'q5-line', delay: 2000 },
+                    { text: '你会喜欢的吧。', cls: 'q5-line blood', delay: 2200 },
+                ];
+                for (const line of lines) {
+                    const p = document.createElement('p');
+                    p.classList.add('q5-line');
+                    if (line.cls.includes('blood')) p.classList.add('blood');
+                    p.textContent = line.text;
+                    q5Overlay.appendChild(p);
+                    playHeartbeat(0.04, 1);
+                    await new Promise(r => setTimeout(r, 300));
+                    p.classList.add('visible');
+                    await new Promise(r => setTimeout(r, line.delay));
+                }
+                await new Promise(r => setTimeout(r, 2500));
+                triggerBlackoutTransition(true);
+            }
+
+            function triggerBlackoutTransition(isGentle = false) {
+                playDoorClick();
+                blackoutCenterText.textContent = isGentle ?
+                    '他每年都给你过生日。今年不一样。' :
+                    '他每年都给你过生日。今年不一样。';
+                blackoutOverlay.classList.add('active');
+                setTimeout(() => {
+                    if (window.gameAPI && typeof window.gameAPI.switchToScene === 'function') {
+                        window.gameAPI.switchToScene('scene-3');
+                        if (window.gameAPI.updateState) {
+                            window.gameAPI.updateState({ currentScene: 'scene-3' });
+                        }
+                    } else {
+                        const toast = document.createElement('div');
+                        toast.style.cssText = `
+                            position:fixed;inset:0;z-index:9999;display:flex;
+                            align-items:center;justify-content:center;
+                            background:#0a0a0a;color:#c4a97d;
+                            font-family:'Noto Serif SC','STSong',serif;
+                            font-size:1.1rem;letter-spacing:0.08em;
+                            text-align:center;flex-direction:column;gap:0.8rem;
+                            opacity:1;transition:opacity 1.2s;
+                        `;
+                        toast.innerHTML = `
+                            <p>🚪 门已锁好</p>
+                            <p style="font-size:0.75rem;opacity:0.5;">正在进入第三章 · 囚室探索</p>
+                            <p style="font-size:0.6rem;opacity:0.3;">Scene-3 加载中…</p>
+                        `;
+                        document.body.appendChild(toast);
+                        setTimeout(() => {
+                            toast.style.opacity = '0';
+                            setTimeout(() => toast.remove(), 1200);
+                        }, 3000);
+                    }
+                }, 2200);
+            }
+
+            nextBtn.addEventListener('click', () => {
+                if (isTransitioning) return;
+                if (!selectedOption && currentQuestion !== 4) return;
+                playClickSound();
+
+                if (currentQuestion === 4 && q4Overlay.classList.contains('active')) {
+                    q4Overlay.classList.remove('active');
+                    q4CenterText.textContent = '';
+                    q4FollowText.textContent = '';
+                    q4FollowText.classList.remove('visible');
+                    q4CenterText.classList.remove('strikethrough');
+                    hideNextBtn();
+                    selectedOption = null;
+                }
+
+                if (currentQuestion < totalQuestions) {
+                    currentQuestion++;
+                    selectedOption = null;
+                    hideNextBtn();
+                    resetOsWhisper();
+                    renderQuestion(currentQuestion);
+                }
+            });
+
+            document.addEventListener('keydown', (e) => {
+                if (isTransitioning) return;
+                if (e.key === 'Enter' && nextBtn.classList.contains('visible')) {
+                    e.preventDefault();
+                    nextBtn.click();
+                }
+                if (e.key >= '1' && e.key <= '4' && !selectedOption && currentQuestion <= 5) {
+                    const letter = String.fromCharCode(64 + parseInt(e.key));
+                    const item = questionArea.querySelector(`.option-item[data-letter="${letter}"]`);
+                    if (item && !item.classList.contains('dimmed')) {
+                        item.click();
+                    }
+                }
+            });
+
+            function init() {
+                console.log('🪙 《铜钱与牙印》第二章：问卷·生日快乐');
+                currentQuestion = 1;
+                selectedOption = null;
+                isTransitioning = false;
+                resetOsWhisper();
+                hideNextBtn();
+                q4Overlay.classList.remove('active');
+                q5Overlay.classList.remove('active');
+                blackoutOverlay.classList.remove('active');
+                questionnaireCard.classList.remove('card-warm', 'card-aged', 'card-aged-texture', 'flash-glitch');
+                bodyEl.classList.remove('bg-warm', 'bg-aged', 'bg-darkening');
+                progressBarFill.classList.remove('color-oldgold', 'color-blood', 'flash-blood', 'rewind-brief');
+                updateProgressBar(1);
+                updateProgressLabel(1);
+                questionArea.classList.remove('fading');
+                renderQuestion(1);
+            }
+
+            window.scene2API = { init, reset: init, getCurrentQuestion: () => currentQuestion };
+            init();
+            console.log('✅ 第二章初始化完成');
+        })();
+    </script>
+</body>
+</html>

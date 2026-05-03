@@ -1,0 +1,709 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>铜钱与牙印 · 第六章 · 镜中牙印·月夜互噬</title>
+    <style>
+        :root {
+            --bg-room: #1a1815;
+            --mirror-frame: #3a2a18;
+            --mirror-glass: #2a2a28;
+            --text-mirror: #c4a97d;
+            --text-blood: #8b0000;
+            --accent-goldred: #d4451e;
+            --font-serif: 'Noto Serif SC', 'STSong', 'SimSun', 'KaiTi', '华文楷体', 'Georgia', 'Times New Roman', serif;
+            --font-note: 'PingFang SC', 'Microsoft YaHei', sans-serif;
+        }
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        html,
+        body {
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            background: #0a0806;
+            font-family: var(--font-serif);
+            user-select: none;
+            -webkit-user-select: none;
+            -webkit-tap-highlight-color: transparent;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .scene {
+            position: relative;
+            width: 100vw;
+            height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: radial-gradient(ellipse at center, #1e1b16 0%, #0a0806 70%);
+            overflow: hidden;
+        }
+
+        /* 镜子 */
+        .mirror {
+            position: relative;
+            width: 320px;
+            height: 520px;
+            max-width: 85vw;
+            max-height: 75vh;
+            background: linear-gradient(135deg, #3a3a38 0%, #1a1a18 40%, #2a2a28 60%, #3a3a38 100%);
+            border: 6px solid #3a2a18;
+            border-radius: 12px;
+            box-shadow: 0 0 30px rgba(0, 0, 0, 0.7), inset 0 0 15px rgba(0, 0, 0, 0.5), 0 0 60px rgba(140, 110, 60, 0.15);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.6s;
+            overflow: hidden;
+        }
+        .mirror.cracked {
+            animation: mirrorCrack 1.8s ease-in forwards;
+        }
+        @keyframes mirrorCrack {
+            0% {
+                clip-path: inset(0 0 0 0);
+            }
+            25% {
+                clip-path: polygon(0 0, 100% 0, 100% 45%, 52% 50%, 100% 55%, 100% 100%, 0 100%, 0 45%, 48% 50%, 0 55%);
+            }
+            50% {
+                clip-path: polygon(0 0, 100% 0, 100% 40%, 48% 50%, 100% 60%, 100% 100%, 0 100%, 0 40%, 52% 50%, 0 60%);
+            }
+            100% {
+                clip-path: inset(0 0 100% 0);
+                opacity: 0;
+            }
+        }
+
+        /* 倒影 */
+        .reflection {
+            position: relative;
+            width: 200px;
+            height: 280px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: flex-start;
+            opacity: 0.9;
+        }
+        .head {
+            width: 70px;
+            height: 90px;
+            border-radius: 50% 50% 45% 45%;
+            background: radial-gradient(ellipse at 40% 35%, #4a4038 0%, #2a2520 70%);
+            margin-bottom: 10px;
+        }
+        .body {
+            width: 80px;
+            height: 120px;
+            background: linear-gradient(180deg, #3a3028 0%, #2a2218 100%);
+            border-radius: 20px 20px 0 0;
+            position: relative;
+        }
+        .arm {
+            width: 20px;
+            height: 100px;
+            background: linear-gradient(180deg, #3a3028 0%, #2a2218 100%);
+            border-radius: 10px;
+            position: absolute;
+            bottom: 0;
+        }
+        .arm.left {
+            left: -25px;
+            transform: rotate(10deg);
+        }
+        .arm.right {
+            right: -25px;
+            transform: rotate(-10deg);
+        }
+
+        /* 热区改进 */
+        .hand-hotspot {
+            position: absolute;
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            cursor: pointer;
+            z-index: 5;
+            background: transparent;
+            touch-action: none;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .hand-hotspot::after {
+            content: '';
+            position: absolute;
+            inset: -4px;
+            border-radius: 50%;
+            border: 1px solid rgba(200, 180, 150, 0.25);
+            animation: hotspotPulse 2.5s ease-in-out infinite;
+            pointer-events: none;
+            opacity: 0.6;
+        }
+        @keyframes hotspotPulse {
+            0%,
+            100% {
+                border-color: rgba(200, 180, 150, 0.2);
+                transform: scale(1);
+            }
+            50% {
+                border-color: rgba(200, 180, 150, 0.5);
+                transform: scale(1.1);
+            }
+        }
+        .hand-hotspot.right-hand {
+            bottom: 40px;
+            right: -22px;
+        }
+        .hand-hotspot.left-hand {
+            bottom: 40px;
+            left: -22px;
+            pointer-events: none;
+        }
+        .hand-hotspot.left-hand.active {
+            pointer-events: auto;
+        }
+
+        .bite-mark {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            border: 2px solid transparent;
+            opacity: 0;
+            transition: opacity 0.5s, border-color 0.5s;
+            background: radial-gradient(circle, rgba(139, 0, 0, 0.4) 20%, transparent 60%);
+            pointer-events: none;
+        }
+        .bite-mark.active {
+            opacity: 0.9;
+            border-color: rgba(139, 0, 0, 0.7);
+            box-shadow: 0 0 12px rgba(139, 0, 0, 0.5);
+        }
+        .bite-mark::before,
+        .bite-mark::after {
+            content: '';
+            position: absolute;
+            width: 18px;
+            height: 8px;
+            border: 2px solid rgba(139, 0, 0, 0.8);
+            border-radius: 50%;
+            top: 6px;
+        }
+        .bite-mark::before {
+            left: 4px;
+            transform: rotate(-20deg);
+        }
+        .bite-mark::after {
+            right: 4px;
+            transform: rotate(20deg);
+        }
+
+        /* 镜面文字 */
+        .mirror-text {
+            position: absolute;
+            top: 15px;
+            left: 20px;
+            right: 20px;
+            color: rgba(200, 180, 150, 0.85);
+            font-size: 0.7rem;
+            letter-spacing: 0.06em;
+            text-align: center;
+            text-shadow: 0 0 8px rgba(200, 180, 150, 0.4);
+            opacity: 0;
+            transition: opacity 1s;
+            pointer-events: none;
+            z-index: 3;
+            line-height: 1.8;
+        }
+        .mirror-text.show {
+            opacity: 1;
+        }
+
+        .hint-text {
+            position: absolute;
+            bottom: 25px;
+            right: 25px;
+            color: rgba(200, 180, 150, 0.6);
+            font-size: 0.65rem;
+            letter-spacing: 0.05em;
+            text-align: right;
+            pointer-events: none;
+            z-index: 3;
+            opacity: 0;
+            transition: opacity 0.8s;
+        }
+        .hint-text.show {
+            opacity: 1;
+        }
+
+        .compare-btn {
+            position: absolute;
+            bottom: 60px;
+            right: 25px;
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            border: 2px solid rgba(180, 140, 100, 0.5);
+            background: rgba(20, 15, 10, 0.7);
+            color: rgba(200, 160, 100, 0.8);
+            font-size: 1.3rem;
+            cursor: pointer;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 5;
+            transition: all 0.3s;
+            backdrop-filter: blur(2px);
+        }
+        .compare-btn.show {
+            display: flex;
+        }
+
+        .crack-line {
+            position: absolute;
+            top: 0;
+            bottom: 0;
+            left: 50%;
+            width: 2px;
+            background: rgba(200, 180, 150, 0.5);
+            transform: translateX(-50%);
+            box-shadow: 0 0 10px rgba(200, 180, 150, 0.4);
+            z-index: 4;
+            opacity: 0;
+            transition: opacity 0.5s;
+            pointer-events: none;
+        }
+        .crack-line.visible {
+            opacity: 1;
+        }
+
+        /* 信件与闪回同原版 */
+        .letter-overlay {
+            position: absolute;
+            inset: 0;
+            background: rgba(20, 15, 10, 0.85);
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            justify-content: flex-start;
+            padding: 2rem 1.5rem;
+            z-index: 10;
+            overflow-y: auto;
+            opacity: 0;
+            transition: opacity 0.8s;
+        }
+        .letter-overlay.show {
+            display: flex;
+            opacity: 1;
+        }
+        .letter-paper {
+            background: #f5f0e6;
+            padding: 2rem 1.8rem;
+            max-width: 500px;
+            width: 90%;
+            border-radius: 4px;
+            box-shadow: 0 8px 30px rgba(0, 0, 0, 0.6);
+            font-size: 0.72rem;
+            line-height: 1.9;
+            letter-spacing: 0.05em;
+            color: #3a2818;
+            position: relative;
+            font-family: var(--font-serif);
+            transform: rotate(-0.5deg);
+            margin-bottom: 1.5rem;
+        }
+        .letter-signature {
+            text-align: right;
+            margin-top: 1rem;
+            color: #5a4030;
+            font-size: 0.65rem;
+        }
+        .letter-buttons {
+            display: flex;
+            gap: 1rem;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+        .letter-btn {
+            padding: 10px 22px;
+            border-radius: 4px;
+            border: 1px solid rgba(180, 140, 100, 0.5);
+            background: rgba(25, 18, 10, 0.6);
+            color: #c4a060;
+            font-family: var(--font-serif);
+            font-size: 0.8rem;
+            letter-spacing: 0.06em;
+            cursor: pointer;
+            transition: all 0.3s;
+            backdrop-filter: blur(3px);
+        }
+        .letter-btn.disabled {
+            opacity: 0.4;
+            pointer-events: none;
+        }
+        .flashback-overlay {
+            position: fixed;
+            inset: 0;
+            z-index: 20;
+            pointer-events: none;
+            opacity: 0;
+            transition: opacity 1s;
+            background: rgba(10, 8, 6, 0.6);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            mix-blend-mode: overlay;
+        }
+        .flashback-content {
+            text-align: center;
+            color: rgba(220, 200, 160, 0.9);
+            font-size: 0.9rem;
+            max-width: 70vw;
+            line-height: 2;
+            animation: fadeInOut 4s ease-in-out forwards;
+        }
+        @keyframes fadeInOut {
+            0% {
+                opacity: 0;
+                transform: scale(1.05);
+            }
+            20% {
+                opacity: 1;
+                transform: scale(1);
+            }
+            80% {
+                opacity: 1;
+            }
+            100% {
+                opacity: 0;
+                transform: scale(0.98);
+            }
+        }
+
+        @media (max-width: 600px) {
+            .mirror {
+                width: 90vw;
+                height: 65vh;
+            }
+            .letter-paper {
+                font-size: 0.65rem;
+                padding: 1.2rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="scene" id="scene">
+        <div class="mirror" id="mirror">
+            <div class="reflection">
+                <div class="head"></div>
+                <div class="body">
+                    <div class="arm left"></div>
+                    <div class="arm right"></div>
+                </div>
+                <div class="hand-hotspot right-hand" id="rightHandHotspot">
+                    <div class="bite-mark" id="rightBiteMark"></div>
+                </div>
+                <div class="hand-hotspot left-hand" id="leftHandHotspot">
+                    <div class="bite-mark" id="leftBiteMark"></div>
+                </div>
+            </div>
+            <div class="mirror-text" id="mirrorText"></div>
+            <div class="hint-text show" id="hintText">凝视右手虎口</div>
+            <div class="compare-btn" id="compareBtn">⭗</div>
+            <div class="crack-line" id="crackLine"></div>
+        </div>
+
+        <div class="letter-overlay" id="letterOverlay">
+            <div class="letter-paper" id="letterContent"></div>
+            <div class="letter-buttons">
+                <button class="letter-btn" id="btnExplore">继续探索</button>
+                <button class="letter-btn" id="btnConfront">直接面对他</button>
+            </div>
+        </div>
+
+        <div class="flashback-overlay" id="flashbackOverlay">
+            <div class="flashback-content" id="flashbackContent"></div>
+        </div>
+    </div>
+
+    <script>
+        (function() {
+            const mirror = document.getElementById('mirror');
+            const rightHotspot = document.getElementById('rightHandHotspot');
+            const leftHotspot = document.getElementById('leftHandHotspot');
+            const rightBite = document.getElementById('rightBiteMark');
+            const leftBite = document.getElementById('leftBiteMark');
+            const mirrorText = document.getElementById('mirrorText');
+            const hintText = document.getElementById('hintText');
+            const compareBtn = document.getElementById('compareBtn');
+            const crackLine = document.getElementById('crackLine');
+            const letterOverlay = document.getElementById('letterOverlay');
+            const letterContent = document.getElementById('letterContent');
+            const btnExplore = document.getElementById('btnExplore');
+            const btnConfront = document.getElementById('btnConfront');
+            const flashbackOverlay = document.getElementById('flashbackOverlay');
+            const flashbackContent = document.getElementById('flashbackContent');
+
+            let stage = 'rightHand';
+            let rightProgress = 0;
+            let leftProgress = 0;
+            let rightTimer = null;
+            let leftTimer = null;
+            let isTransitioning = false;
+
+            let audioCtx = null;
+            function getCtx() {
+                if (!audioCtx) audioCtx = new(window.AudioContext || window.webkitAudioContext)();
+                if (audioCtx.state === 'suspended') audioCtx.resume();
+                return audioCtx;
+            }
+
+            function playSound(type) {
+                try {
+                    const ctx = getCtx();
+                    const now = ctx.currentTime;
+                    const osc = ctx.createOscillator();
+                    const gain = ctx.createGain();
+                    if (type === 'heartbeat') {
+                        osc.type = 'sine';
+                        osc.frequency.setValueAtTime(40, now);
+                        osc.frequency.exponentialRampToValueAtTime(15, now + 0.5);
+                        gain.gain.setValueAtTime(0.001, now);
+                        gain.gain.setValueAtTime(0.3, now + 0.03);
+                        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.6);
+                    } else if (type === 'crack') {
+                        osc.type = 'triangle';
+                        osc.frequency.setValueAtTime(800, now);
+                        osc.frequency.exponentialRampToValueAtTime(200, now + 0.3);
+                        gain.gain.setValueAtTime(0.15, now);
+                        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.35);
+                    } else if (type === 'click') {
+                        osc.type = 'sine';
+                        osc.frequency.setValueAtTime(180, now);
+                        osc.frequency.exponentialRampToValueAtTime(30, now + 0.1);
+                        gain.gain.setValueAtTime(0.1, now);
+                        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.15);
+                    }
+                    osc.connect(gain);
+                    gain.connect(ctx.destination);
+                    osc.start(now);
+                    osc.stop(now + 0.7);
+                } catch (e) {}
+            }
+
+            function updateBite(hand, progress) {
+                const mark = hand === 'right' ? rightBite : leftBite;
+                if (progress > 0.05) mark.classList.add('active');
+                mark.style.opacity = Math.min(progress, 1) * 0.9;
+            }
+
+            function startProgress(hand) {
+                if (hand === 'right' && stage === 'rightHand') {
+                    clearInterval(rightTimer);
+                    rightTimer = setInterval(() => {
+                        rightProgress = Math.min(rightProgress + 0.02, 1);
+                        updateBite('right', rightProgress);
+                        updateRightText();
+                        if (rightProgress >= 1) {
+                            clearInterval(rightTimer);
+                            onRightComplete();
+                        }
+                    }, 120);
+                } else if (hand === 'left' && stage === 'leftHand') {
+                    clearInterval(leftTimer);
+                    leftTimer = setInterval(() => {
+                        leftProgress = Math.min(leftProgress + 0.025, 1);
+                        updateBite('left', leftProgress);
+                        if (leftProgress >= 1) {
+                            clearInterval(leftTimer);
+                            onLeftComplete();
+                        }
+                    }, 100);
+                }
+            }
+
+            function stopProgress(hand) {
+                if (hand === 'right') {
+                    clearInterval(rightTimer);
+                    rightTimer = null;
+                } else {
+                    clearInterval(leftTimer);
+                    leftTimer = null;
+                }
+            }
+
+            function updateRightText() {
+                if (rightProgress < 0.3) {
+                    mirrorText.textContent = '镜面微微起雾……';
+                    mirrorText.classList.add('show');
+                } else if (rightProgress < 0.6) {
+                    mirrorText.textContent = '雾气消散，虎口泛起极淡的红色。';
+                } else if (rightProgress < 0.9) {
+                    mirrorText.textContent = '牙印逐渐清晰，是旧疤痕的暗褐色。';
+                } else {
+                    mirrorText.textContent = '牙印完全浮现。这不是你自己咬的。';
+                }
+            }
+
+            function onRightComplete() {
+                stage = 'leftHand';
+                hintText.textContent = '现在看左手——镜中人另一只手的虎口';
+                mirrorText.textContent = '右手是他咬的。现在看看你的左手。';
+                playSound('heartbeat');
+                leftHotspot.classList.add('active');
+            }
+
+            function onLeftComplete() {
+                mirrorText.textContent = '两枚牙印镜像对称，弧度完全吻合。';
+                compareBtn.classList.add('show');
+                playSound('heartbeat');
+            }
+
+            // 指针事件
+            rightHotspot.addEventListener('pointerenter', () => startProgress('right'));
+            rightHotspot.addEventListener('pointerleave', () => stopProgress('right'));
+            leftHotspot.addEventListener('pointerenter', () => startProgress('left'));
+            leftHotspot.addEventListener('pointerleave', () => stopProgress('left'));
+
+            compareBtn.addEventListener('click', () => {
+                if (isTransitioning || stage !== 'leftHand') return;
+                isTransitioning = true;
+                playSound('crack');
+                crackLine.classList.add('visible');
+                setTimeout(() => {
+                    mirror.classList.add('cracked');
+                    playSound('crack');
+                    setTimeout(() => {
+                        mirror.style.display = 'none';
+                        showLetter();
+                    }, 1800);
+                }, 600);
+            });
+
+            function showLetter() {
+                stage = 'letter';
+                letterOverlay.classList.add('show');
+                letterContent.innerHTML = getLetterHTML();
+                playFlashback();
+                btnExplore.addEventListener('click', () => navigate('scene-7'));
+                btnConfront.addEventListener('click', () => {
+                    if (btnConfront.classList.contains('disabled')) return;
+                    navigate('scene-8');
+                });
+                checkClues();
+            }
+
+            function checkClues() {
+                let hasPill = false;
+                if (window.gameAPI && window.gameAPI.getState) {
+                    const state = window.gameAPI.getState();
+                    if (state.collectedClues && state.collectedClues.includes('药丸·景铭的永生')) {
+                        hasPill = true;
+                    }
+                }
+                if (!hasPill) {
+                    btnConfront.classList.add('disabled');
+                    btnConfront.title = '你还需要从日记中找到更多——关于那条怪鱼，关于那颗药丸。';
+                }
+            }
+
+            function navigate(id) {
+                playSound('click');
+                if (window.gameAPI && typeof window.gameAPI.switchToScene === 'function') {
+                    window.gameAPI.switchToScene(id);
+                } else {
+                    alert('场景切换至 ' + id + '（需在游戏框架中运行）');
+                }
+            }
+
+            function playFlashback() {
+                const seq = [
+                    { text: '月洞门 · 煤油灯光 · 两个影子', dur: 3000 },
+                    { text: '一只手 · 虎口上两排深深的牙印 · 血已凝', dur: 2000 },
+                    { text: '他站在床前 · 月白色绸衫 · 凤眼', dur: 4000 },
+                    { text: '黑暗中 · 他们交换了血 · 交换了牙印', dur: 3000 },
+                ];
+                let i = 0;
+                flashbackOverlay.style.opacity = '1';
+
+                function next() {
+                    if (i >= seq.length) {
+                        flashbackOverlay.style.opacity = '0';
+                        return;
+                    }
+                    flashbackContent.textContent = seq[i].text;
+                    flashbackContent.style.animation = 'none';
+                    void flashbackContent.offsetWidth;
+                    flashbackContent.style.animation = `fadeInOut ${seq[i].dur/1000}s ease-in-out forwards`;
+                    setTimeout(() => {
+                        i++;
+                        next();
+                    }, seq[i].dur);
+                }
+                next();
+            }
+
+            function getLetterHTML() {
+                return `
+                <p style="text-indent:2em;">林煦：</p>
+                <p style="text-indent:2em;">我知道你看到了日记。我知道你打开了衣柜。我知道你现在在看这面镜子。</p>
+                <p style="text-indent:2em;">我不知道你记起了多少？是全部？是零散的碎片？还是，你依然什么都不记得？</p>
+                <p style="text-indent:2em;">这并只不是你的胎记，林熙。这是我咬上去的。</p>
+                <p style="text-indent:2em;">哥哥，你不记得了么？你还是不记得么？</p>
+                <p style="text-indent:2em;">月下，你和我做爱。你被我操得一直哭，却会在我吻你时主动伸出舌头。</p>
+                <p style="text-indent:2em;">我说……哥哥，你不要和他再混在一起，你以后当我的婊子。于是你咬住了我的虎口。哥哥，你记得么？咬出了好多血，但留下了属于你的东西。结疤、成痂，比任何刺青都美。</p>
+                <p style="text-indent:2em;">我这样想着，我也咬上了你的手。你痛得惊呼，却夹得更紧、更紧。哥哥，这是我们彼此。</p>
+                <p style="text-indent:2em;">之后的事情你都知道了。沉船。药丸。怪鱼。赵冬生。陈满仓。姚乐怡。你。</p>
+                <p style="text-indent:2em;">他们在最后一刻都认出了我。<br>我不想再等到最后一刻。</p>
+                <p style="text-indent:2em;">我现在在你楼下。你房间的灯还亮着。</p>
+                <p style="text-indent:2em;">但你需要回答我一个问题。</p>
+                <p class="letter-signature">——景铭<br>光绪十八年腊月·初笔<br>民国二十二年元月·补<br>公元二〇二六年秋·重新誊抄</p>
+                `;
+            }
+
+            function init() {
+                stage = 'rightHand';
+                rightProgress = 0;
+                leftProgress = 0;
+                clearInterval(rightTimer);
+                clearInterval(leftTimer);
+                rightBite.style.opacity = '0';
+                leftBite.style.opacity = '0';
+                rightBite.classList.remove('active');
+                leftBite.classList.remove('active');
+                mirrorText.textContent = '';
+                mirrorText.classList.remove('show');
+                hintText.textContent = '凝视右手虎口';
+                hintText.classList.add('show');
+                compareBtn.classList.remove('show');
+                crackLine.classList.remove('visible');
+                mirror.classList.remove('cracked');
+                mirror.style.display = '';
+                letterOverlay.classList.remove('show');
+                leftHotspot.classList.remove('active');
+                btnConfront.classList.remove('disabled');
+                btnConfront.title = '';
+                isTransitioning = false;
+                flashbackOverlay.style.opacity = '0';
+            }
+
+            init();
+            window.scene6API = { init, reset: init };
+        })();
+    </script>
+</body>
+</html>
